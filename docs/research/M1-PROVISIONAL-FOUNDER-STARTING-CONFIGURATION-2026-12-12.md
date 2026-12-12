@@ -286,7 +286,7 @@ The integrated route now binds:
 - GND's NADPH output to the DapB reductase NADPH input; and
 - GlmS's L-glutamate coproduct to the DapC L-glutamate input.
 
-The four oxidative-PPP enzyme steps (glucokinase, ZWF, PGL and GND) now have exact profile-scoped catalytic capability definitions under FM10. The 11 Glm/mDAP enzyme capabilities remain under FM06. The canonical M1 profile factory supplies these 15 curated catalytic definitions itself; the caller still supplies the other ten non-FM06/FM10 capability definitions. The profile now requires 25 capabilities in total.
+The four oxidative-PPP enzyme steps (glucokinase, ZWF, PGL and GND) now have exact profile-scoped catalytic capability definitions under FM10. The 11 Glm/mDAP enzyme capabilities remain under FM06. The canonical M1 profile factory supplies these 15 curated catalytic definitions and the approved FM02 passive-glucose capability definition itself. The caller supplies the other nine non-FM02/FM06/FM10 capability definitions. The profile requires 25 capabilities in total.
 
 This is **pathway identity and capability closure**, not a functioning D6 flux demonstration. Remaining finite inputs include:
 - Glm route: fructose-6-phosphate, glutamine, acetyl-CoA and UTP;
