@@ -87,6 +87,10 @@ pub fn build_m1_reference_material_catalog(
             "Coarse-grained phosphatidylglycerol lipid-family equivalent",
         ),
         (
+            "material:cg-other-membrane-lipid-family",
+            "Coarse-grained other membrane lipid-family equivalent (unresolved species aggregate)",
+        ),
+        (
             "material:cg-cardiolipin",
             "Coarse-grained cardiolipin lipid-family equivalent",
         ),
@@ -178,6 +182,7 @@ mod tests {
         for id in [
             "material:cg-phosphatidylethanolamine",
             "material:cg-phosphatidylglycerol",
+            "material:cg-other-membrane-lipid-family",
             "material:cg-cardiolipin",
             "material:cg-peptidoglycan-repeat-unit",
             "material:cg-undecaprenyl-carrier",
