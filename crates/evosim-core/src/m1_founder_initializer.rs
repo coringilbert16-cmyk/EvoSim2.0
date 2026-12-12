@@ -31,7 +31,6 @@ use crate::{
         PeptidoglycanCarrierContents, StructureComposition,
     },
     profile::ProfileCatalog,
-    quantity::MaterialQuantity,
 };
 
 /// All biological values that are not derivable from the accepted geometric
@@ -283,7 +282,7 @@ pub fn initialize_m1_founder_t0(
 /// it does not turn the ranges into a distribution or a viability criterion.
 fn validate_m1_founder_structural_parameter_ranges(
     profile_id: &ProfileId,
-    ranges: &[MaterialQuantityParameterRange],
+    ranges: &Vec<MaterialQuantityParameterRange>,
     structures: &crate::organism::OrganismStructureState,
 ) -> Result<(), M1FounderInitializationError> {
     ranges.validate_for_run().map_err(M1FounderInitializationError::ParameterRange)?;
