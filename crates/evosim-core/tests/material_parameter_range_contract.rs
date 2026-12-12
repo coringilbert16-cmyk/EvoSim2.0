@@ -154,3 +154,36 @@ fn material_parameter_range_rejects_a_bound_inventory_value_outside_interval() {
         ))
     );
 }
+
+#[test]
+fn material_parameter_range_rejects_a_zero_catalog_version() {
+    let profile = ProfileId::new("profile:test").unwrap();
+    let interval = MaterialQuantityInterval::new(
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+        MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+    )
+    .unwrap();
+
+    assert_eq!(
+        MaterialQuantityParameterRange::new(
+            ParameterId::new("parameter:zero-version").unwrap(),
+            MaterialDefinitionId::new("material:range-target").unwrap(),
+            0,
+            interval,
+            ParameterProvenance::new(
+                "mol",
+                "integration-test fixture",
+                "zero catalog version must fail closed",
+                profile,
+            )
+            .unwrap(),
+            ParameterEvidence::ModelDerived {
+                derivation: "synthetic test fixture".into(),
+                assumptions: "no biological parameter is inferred".into(),
+            },
+            true,
+        )
+        .unwrap_err(),
+        ConfigurationError::ZeroMaterialVersion
+    );
+}
