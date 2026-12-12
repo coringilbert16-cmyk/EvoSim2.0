@@ -15,7 +15,7 @@ use crate::{
         ModelVersionId, ParameterId, PatchId, ProfileId, RunId, SchemaVersion,
     },
     material::{MaterialCatalog, MaterialInventoryEntry},
-    quantity::{MaterialQuantityBasis, UnitTagged},
+    quantity::{MaterialQuantity, MaterialQuantityBasis, MaterialQuantityInterval, UnitTagged},
 };
 use std::{collections::HashSet, fmt};
 
@@ -595,11 +595,150 @@ impl PatchMaterialInventoryMetadata {
     }
 }
 
+
+/// Evidence class retained with a profile-scoped biological parameter range.
+/// This describes the support for the bounds; it does not imply confidence,
+/// probability weighting, or functional viability.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ParameterEvidence {
+    DirectMeasurement { method: String, conditions: String },
+    LiteratureComparator { organism_or_source_scope: String, conditions: String, transfer_limitations: String },
+    ModelDerived { derivation: String, assumptions: String },
+    ProvisionalEstimate { rationale: String, uncertainty: String },
+}
+
+impl ParameterEvidence {
+    fn validate(&self) -> Result<(), ConfigurationError> {
+        let nonempty = |value: &str| !value.trim().is_empty();
+        let valid = match self {
+            Self::DirectMeasurement { method, conditions } =>
+                nonempty(method) && nonempty(conditions),
+            Self::LiteratureComparator { organism_or_source_scope, conditions, transfer_limitations } =>
+                nonempty(organism_or_source_scope) && nonempty(conditions) && nonempty(transfer_limitations),
+            Self::ModelDerived { derivation, assumptions } =>
+                nonempty(derivation) && nonempty(assumptions),
+            Self::ProvisionalEstimate { rationale, uncertainty } =>
+                nonempty(rationale) && nonempty(uncertainty),
+        };
+        if valid { Ok(()) } else { Err(ConfigurationError::IncompleteParameterEvidence) }
+    }
+}
+
+/// A profile-scoped interval for a material-valued biological parameter.
+/// It reuses MaterialQuantityInterval rather than introducing another
+/// quantity/range representation. The interval is not a distribution and
+/// membership does not establish functional viability.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MaterialQuantityParameterRange {
+    id: ParameterId,
+    interval: MaterialQuantityInterval,
+    provenance: ParameterProvenance,
+    evidence: ParameterEvidence,
+    required: bool,
+}
+
+impl MaterialQuantityParameterRange {
+    pub fn new(
+        id: ParameterId,
+        interval: MaterialQuantityInterval,
+        provenance: ParameterProvenance,
+        evidence: ParameterEvidence,
+        required: bool,
+    ) -> Result<Self, ConfigurationError> {
+        let expected_unit = match interval.minimum().basis() {
+            MaterialQuantityBasis::AmountOfSubstance => "mol",
+            MaterialQuantityBasis::Mass => "kg",
+            MaterialQuantityBasis::Count => "count",
+        };
+        if provenance.unit_symbol() != expected_unit {
+            return Err(ConfigurationError::UnitValueMismatch {
+                declared: provenance.unit_symbol().to_owned(),
+                value: expected_unit.to_owned(),
+            });
+        }
+        if interval.maximum().basis() != interval.minimum().basis() {
+            return Err(ConfigurationError::UnitValueMismatch {
+                declared: expected_unit.to_owned(),
+                value: "incompatible interval basis".to_owned(),
+            });
+        }
+        evidence.validate()?;
+        Ok(Self { id, interval, provenance, evidence, required })
+    }
+
+    pub fn id(&self) -> &ParameterId { &self.id }
+    pub const fn interval(&self) -> MaterialQuantityInterval { self.interval }
+    pub fn provenance(&self) -> &ParameterProvenance { &self.provenance }
+    pub fn evidence(&self) -> &ParameterEvidence { &self.evidence }
+    pub const fn is_required(&self) -> bool { self.required }
+
+    /// Check that a concrete founder/run value lies inside the configured
+    /// interval. This is a configuration-bound check, not a viability test.
+    pub fn contains(&self, value: MaterialQuantity) -> Result<bool, ConfigurationError> {
+        if value.basis() != self.interval.minimum().basis() {
+            return Err(ConfigurationError::UnitValueMismatch {
+                declared: self.provenance.unit_symbol().to_owned(),
+                value: match value.basis() {
+                    MaterialQuantityBasis::AmountOfSubstance => "mol",
+                    MaterialQuantityBasis::Mass => "kg",
+                    MaterialQuantityBasis::Count => "count",
+                }.to_owned(),
+            });
+        }
+        let above_minimum = value.checked_sub(self.interval.minimum())
+            .map(|_| true)
+            .unwrap_or(false);
+        let below_maximum = self.interval.maximum().checked_sub(value)
+            .map(|_| true)
+            .unwrap_or(false);
+        Ok(above_minimum && below_maximum)
+    }
+
+    pub fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        self.evidence.validate()?;
+        if self.required && self.provenance.profile_scope().as_str().trim().is_empty() {
+            return Err(ConfigurationError::ProfileScopeMismatch);
+        }
+        Ok(())
+    }
+}
+
 /// A profile-specific parameter set validates every required parameter before
 /// it can be used to initialize a run.
 pub trait RunParameterSet {
     fn profile_id(&self) -> Result<&ProfileId, ConfigurationError>;
     fn validate_for_run(&self) -> Result<(), ConfigurationError>;
+}
+
+impl RunParameterSet for MaterialQuantityParameterRange {
+    fn profile_id(&self) -> Result<&ProfileId, ConfigurationError> {
+        Ok(self.provenance.profile_scope())
+    }
+    fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        MaterialQuantityParameterRange::validate_for_run(self)
+    }
+}
+
+impl RunParameterSet for Vec<MaterialQuantityParameterRange> {
+    fn profile_id(&self) -> Result<&ProfileId, ConfigurationError> {
+        let first = self.first().ok_or(ConfigurationError::EmptyParameterSet)?;
+        let profile = first.provenance().profile_scope();
+        let mut ids = HashSet::with_capacity(self.len());
+        for parameter in self {
+            if !ids.insert(parameter.id().clone()) {
+                return Err(ConfigurationError::DuplicateParameterId(parameter.id().clone()));
+            }
+            if parameter.provenance().profile_scope() != profile {
+                return Err(ConfigurationError::ProfileScopeMismatch);
+            }
+        }
+        Ok(profile)
+    }
+    fn validate_for_run(&self) -> Result<(), ConfigurationError> {
+        self.profile_id()?;
+        for parameter in self { parameter.validate_for_run()?; }
+        Ok(())
+    }
 }
 
 impl<T> RunParameterSet for ConfigurationParameter<T> {
@@ -1274,6 +1413,72 @@ mod tests {
             PhValue, PressurePascal, TemperatureKelvin, VolumeCubicMetre,
         },
     };
+
+ 
+    #[test]
+    fn material_parameter_ranges_reuse_typed_intervals_and_require_explicit_evidence() {
+        let profile = ProfileId::new("profile:m1-range-test").unwrap();
+        let provenance = || ParameterProvenance::new(
+            "mol", "model-derived fixture", "bounded test quantity", profile.clone()
+        ).unwrap();
+        let interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(3.0).unwrap()),
+        ).unwrap();
+        let range = MaterialQuantityParameterRange::new(
+            ParameterId::new("parameter:pg-material-range").unwrap(),
+            interval,
+            provenance(),
+            ParameterEvidence::ModelDerived {
+                derivation: "fixture mass-balance calculation".into(),
+                assumptions: "test-only assumptions".into(),
+            },
+            true,
+        ).unwrap();
+        assert!(range.contains(MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap())).unwrap());
+        assert!(!range.contains(MaterialQuantity::Amount(AmountOfSubstanceMol::new(4.0).unwrap())).unwrap());
+        assert!(MaterialQuantityParameterRange::new(
+            ParameterId::new("parameter:missing-evidence").unwrap(),
+            interval,
+            provenance(),
+            ParameterEvidence::ProvisionalEstimate {
+                rationale: "temporary fixture".into(),
+                uncertainty: "not experimentally established".into(),
+            },
+            true,
+        ).is_ok());
+        assert_eq!(MaterialQuantityParameterRange::new(
+            ParameterId::new("parameter:incomplete-evidence").unwrap(),
+            interval,
+            provenance(),
+            ParameterEvidence::ProvisionalEstimate {
+                rationale: "temporary fixture".into(),
+                uncertainty: " ".into(),
+            },
+            true,
+        ).unwrap_err(), ConfigurationError::IncompleteParameterEvidence);
+    }
+
+    #[test]
+    fn material_parameter_ranges_reject_basis_mismatch() {
+        let profile = ProfileId::new("profile:m1-range-basis-test").unwrap();
+        let interval = MaterialQuantityInterval::new(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0).unwrap()),
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(2.0).unwrap()),
+        ).unwrap();
+        let provenance = ParameterProvenance::new(
+            "kg", "fixture", "basis mismatch test", profile
+        ).unwrap();
+        assert!(matches!(MaterialQuantityParameterRange::new(
+            ParameterId::new("parameter:wrong-unit").unwrap(),
+            interval,
+            provenance,
+            ParameterEvidence::ModelDerived {
+                derivation: "test".into(), assumptions: "test".into(),
+            },
+            true,
+        ), Err(ConfigurationError::UnitValueMismatch { .. })));
+    }
 
     #[derive(Debug, Clone, PartialEq)]
     struct InitialWorldParameters {
