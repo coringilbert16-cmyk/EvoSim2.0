@@ -492,6 +492,7 @@ mod tests {
             1,
             1,
             1,
+            1,
         ).unwrap();
         ranges.push(mreb_range(profile_id));
         (structures, ranges)
