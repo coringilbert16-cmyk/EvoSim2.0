@@ -121,3 +121,32 @@ The current code path's name and transaction success must not be interpreted as 
 ### Immediate next work item
 
 Resolve the biological meaning and evidence basis of `mvs.glucose.selective_passive_uptake@v1` before filling its production response law. In particular, determine whether the intended abstraction is outer-membrane porin passage plus inner-membrane facilitated transport, passive permeability, or a deliberately coarse-grained combined boundary. These are materially different models and should not be conflated.
+
+
+## Biological mechanism check — glucose entry in E. coli K-12
+
+A literature check resolves the main modeling ambiguity in the immediate D1 work item:
+
+- Glucose crosses the Gram-negative outer membrane through porins into the periplasm by passive diffusion.
+- Cytoplasmic entry is a separate inner-membrane process. Under ordinary glucose-using E. coli conditions, the major route is the PEP-dependent phosphotransferase system (PTS), especially PtsG; glucose is phosphorylated during import to glucose-6-phosphate.
+- The PTS phosphorelay transfers phosphate from PEP through EI, HPr and EII components; PEP is converted to pyruvate. Therefore, cytoplasmic glucose acquisition is energy-coupled group translocation, not selective passive diffusion across the complete cell envelope.
+- Alternative routes (including Mgl ABC transport and GalP) exist under particular conditions and deliver unphosphorylated glucose, which then requires glucokinase and ATP. They must not be silently substituted for the primary PTS route.
+
+Evidence reviewed:
+- Deutscher et al., *Improvement of Escherichia coli production strains by modification of the phosphoenolpyruvate:sugar phosphotransferase system* (review; PMC1156936): https://pmc.ncbi.nlm.nih.gov/articles/PMC1156936/
+- *Glucose Transport in Escherichia coli: From Basics to Transport Engineering* (2023 review; PMC10305011): https://pmc.ncbi.nlm.nih.gov/articles/PMC10305011/
+- *Glucose Transport in Escherichia coli Mutant Strains with Defects in Sugar Transport Systems* (primary study; PMC3486086): https://pmc.ncbi.nlm.nih.gov/articles/PMC3486086/
+
+### Modeling consequence
+
+The current canonical D1 name `mvs.glucose.selective_passive_uptake@v1` is not an adequate representation of complete extracellular-to-cytosolic glucose uptake for the E. coli K-12 founder. It may be retained only as a separately scoped outer-membrane/periplasmic porin step if the state model explicitly represents that compartment and the step's material ownership. It must not credit cytosolic glucose by itself.
+
+For the primary K-12 route, D1 must be split or replaced by an explicit, balanced PTS group-translocation operation:
+- extracellular glucose → periplasmic glucose (porin diffusion; only if periplasm is modeled);
+- periplasmic glucose + PEP → cytosolic glucose-6-phosphate + pyruvate, with the EI/HPr/EII phosphotransfer machinery represented as the required capability/realizer set.
+
+This also changes the D2 starting substrate: the main route supplies glucose-6-phosphate, not free cytosolic glucose. The model must therefore not bolt a glucose-to-ATP glycolysis route onto an incorrect D1 output.
+
+No numerical uptake kinetics, PTS protein abundances, or founder pool sizes are adopted from review-level values in this audit. Those require exact strain/condition evidence and model-scope decisions.
+
+**Decision:** pause production D1 parameterization. First resolve the founder's intended strain/condition and whether the periplasm is an explicit compartment. Then model the PTS route through existing transformation and atomic commit machinery. This is a correction to the earlier proposed “passive glucose uptake” vertical slice, not a reason to build a second transaction engine.
