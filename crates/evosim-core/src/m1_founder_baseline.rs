@@ -5,13 +5,14 @@
 //! MreB polymerized fraction. See docs/M1-FOUNDER-T0-STRUCTURAL-BASELINE.md.
 
 use crate::{
+    configuration::{MaterialQuantityParameterRange, ParameterEvidence, ParameterProvenance, ConfigurationError},
     body_geometry::{
         BodyGeometryError, BodyShape, GeometryStatus, OrganismBodyGeometry,
         SurfaceCoordinateRegion,
     },
-    identity::{MaterialDefinitionId, ProfileId, StructureId},
+    identity::{MaterialDefinitionId, ParameterId, ProfileId, StructureId},
     material::{MaterialCatalog, MaterialDefinitionError, MaterialInventoryEntry},
-    quantity::{MassKg, MaterialQuantity, QuantityError},
+    quantity::{MassKg, MaterialQuantity, MaterialQuantityInterval, QuantityError},
     organism::{
         OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
         PeptidoglycanCarrierContents, StructureArchitecture, StructureComposition,
@@ -51,6 +52,7 @@ pub enum M1FounderBaselineBuildError {
     MaterialIdentityUnavailable { material_id: String, material_version: u32 },
     MaterialInventory(MaterialDefinitionError),
     Quantity(QuantityError),
+    Configuration(ConfigurationError),
 }
 
 impl std::fmt::Display for M1FounderBaselineBuildError {
@@ -66,6 +68,7 @@ impl std::fmt::Display for M1FounderBaselineBuildError {
             Self::MaterialIdentityUnavailable { material_id, material_version } => write!(f, "provisional Founder material {material_id}@{material_version} is absent from the pinned catalog"),
             Self::MaterialInventory(error) => write!(f, "provisional Founder material inventory construction failed: {error}"),
             Self::Quantity(error) => write!(f, "provisional Founder quantity construction failed: {error}"),
+            Self::Configuration(error) => write!(f, "provisional Founder parameter range construction failed: {error}"),
         }
     }
 }
@@ -83,6 +86,9 @@ impl From<MaterialDefinitionError> for M1FounderBaselineBuildError {
 }
 impl From<QuantityError> for M1FounderBaselineBuildError {
     fn from(error: QuantityError) -> Self { Self::Quantity(error) }
+}
+impl From<ConfigurationError> for M1FounderBaselineBuildError {
+    fn from(error: ConfigurationError) -> Self { Self::Configuration(error) }
 }
 
 /// Explicit structural T0 inputs. Quantities are supplied by the selected
@@ -203,6 +209,98 @@ pub fn build_m1_provisional_founder_structure_t0_inputs(
         mreb_composition,
         pg_carrier,
     })
+}
+
+/// Construct the profile-scoped parameter ranges for the material quantities
+/// selected by the provisional first-run structural configuration. These are
+/// evidence-bearing bounds, not probability distributions or viability claims.
+pub fn m1_provisional_founder_structural_parameter_ranges(
+    profile_id: ProfileId,
+    membrane_material_version: u32,
+    pg_material_version: u32,
+    carrier_material_version: u32,
+) -> Result<Vec<MaterialQuantityParameterRange>, M1FounderBaselineBuildError> {
+    let range = |parameter_id: &str,
+                 material_id: &str,
+                 material_version: u32,
+                 minimum: MaterialQuantity,
+                 maximum: MaterialQuantity,
+                 unit: &str,
+                 rationale: &str,
+                 evidence: ParameterEvidence|
+     -> Result<MaterialQuantityParameterRange, M1FounderBaselineBuildError> {
+        let interval = MaterialQuantityInterval::new(minimum, maximum)?;
+        let provenance = ParameterProvenance::new(
+            unit,
+            "docs/research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md",
+            rationale,
+            profile_id.clone(),
+        )?;
+        Ok(MaterialQuantityParameterRange::new(
+            ParameterId::new(parameter_id).expect("static M1 parameter ID"),
+            MaterialDefinitionId::new(material_id).expect("static M1 material ID"),
+            material_version,
+            interval,
+            provenance,
+            evidence,
+            true,
+        )?)
+    };
+
+    Ok(vec![
+        range(
+            "parameter:m1-membrane-pg-family",
+            M1_FOUNDER_MEMBRANE_PG_ID,
+            membrane_material_version,
+            MaterialQuantity::Count(9_648_000),
+            MaterialQuantity::Count(13_467_000),
+            "count",
+            "67% PG-family allocation applied to the 14.4-20.1 million total membrane-lipid sensitivity interval.",
+            ParameterEvidence::ModelDerived {
+                derivation: "Two-leaflet surface-area estimate with 0.5-0.7 nm^2 lipid footprint and 67% provisional PG-family comparator fraction.".into(),
+                assumptions: "The 67% fraction is held constant across the total-lipid sensitivity interval; exact lipid species and acyl chains remain unresolved.".into(),
+            },
+        )?,
+        range(
+            "parameter:m1-membrane-other-family",
+            M1_FOUNDER_MEMBRANE_OTHER_ID,
+            membrane_material_version,
+            MaterialQuantity::Count(4_752_000),
+            MaterialQuantity::Count(6_633_000),
+            "count",
+            "Remainder of the two-leaflet membrane-lipid sensitivity interval after the provisional 67% PG-family allocation.",
+            ParameterEvidence::ModelDerived {
+                derivation: "33% residual coarse-grained membrane-lipid-family allocation applied to the 14.4-20.1 million total lipid interval.".into(),
+                assumptions: "This is an unresolved family aggregate, not a PE, cardiolipin or other exact lipid-species assignment.".into(),
+            },
+        )?,
+        range(
+            "parameter:m1-pg-sacculus-mass",
+            M1_FOUNDER_PG_REPEAT_UNIT_ID,
+            pg_material_version,
+            MaterialQuantity::Mass(MassKg::new(1.72e-17)?),
+            MaterialQuantity::Mass(MassKg::new(4.71e-17)?),
+            "kg",
+            "Model-derived full-PG mass interval from the dry-mass and amino-sugar comparator calculation.",
+            ParameterEvidence::ProvisionalEstimate {
+                rationale: "The 8.2% measured amino-sugar comparator is multiplied by an explicit approximate 2x peptide-stem/glycan mass conversion and the 105-287 fg dry-mass interval.".into(),
+                uncertainty: "Low-to-moderate confidence; exact mDAP stem composition, crosslinking, hydration and full PG mass fraction are not measured for M1.".into(),
+            },
+        )?,
+        range(
+            "parameter:m1-pg-carrier-total",
+            M1_FOUNDER_PG_CARRIER_ID,
+            carrier_material_version,
+            MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_TOTAL),
+            MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_TOTAL),
+            "count",
+            "First-run point candidate for the finite total UndP/UndPP carrier pool; the available/engaged/recycling values partition this same total.",
+            ParameterEvidence::ProvisionalEstimate {
+                rationale: "150,000 carrier equivalents retained as a whole-cell bacterial comparator for the first experimental T0 point.".into(),
+                uncertainty: "Low confidence; no M1-specific carrier census or measured interval is available. The equal bounds encode only the selected test point, not biological certainty.".into(),
+            },
+        )?,
+    ])
 }
 
 /// Provisional architecture-only builder. It preserves the three approved
