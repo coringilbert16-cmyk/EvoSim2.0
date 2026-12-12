@@ -343,9 +343,10 @@ pub fn build_m1_provisional_founder_structural_t0_bundle(
     Ok((structural_inputs, parameter_ranges))
 }
 
-/// The single first-run bundle for the provisional structural inventories and
-/// ATP reserve. This is not a complete Founder seed: MReB composition remains
-/// caller-supplied and all genome, machinery, acquired-stock and capability
+/// The single first-run bundle for provisional structural inventories and
+/// ATP reserve. It includes an evidence-bounded MReB scaffold composition and
+/// matching range; no soluble MReB reserve is initialized. This is not a
+/// complete Founder seed: genome, machinery, acquired-stock and capability
 /// inputs remain owned by the strict Founder initializer caller.
 pub struct M1FounderStructuralEnergyT0Bundle {
     pub structural_inputs: M1FounderStructureT0Inputs,
@@ -798,17 +799,22 @@ mod tests {
             crate::identity::CatalogVersionId::new("catalog:m1-structural-energy-bundle-test").unwrap(),
         ).unwrap();
         let profile_id = ProfileId::new("profile:m1-structural-energy-bundle-test").unwrap();
-        let bundle = build_m1_provisional_founder_structural_energy_t0_bundle(
-            &catalog, profile_id.clone(), 1, 1, 1, StructureComposition::Unresolved,
+        let bundle = build_m1_provisional_founder_structural_energy_t0_bundle_from_evidence(
+            &catalog, profile_id.clone(), 1, 1, 1, 1,
         ).unwrap();
-        assert_eq!(bundle.structural_parameter_ranges.len(), 4);
+        assert_eq!(bundle.structural_parameter_ranges.len(), 5);
         assert_eq!(bundle.atp_reserve.amount().value(), M1_FOUNDER_ATP_RESERVE_MOL);
         assert_eq!(
             bundle.atp_reserve_parameter.value().unwrap().value(),
             bundle.atp_reserve.amount().value(),
         );
         assert_eq!(bundle.atp_reserve_parameter.provenance().profile_scope(), &profile_id);
-        assert!(matches!(bundle.structural_inputs.mreb_composition, StructureComposition::Unresolved));
+        let StructureComposition::Present(mreb_entries) = bundle.structural_inputs.mreb_composition else {
+            panic!("provisional MReB scaffold composition is present");
+        };
+        assert_eq!(mreb_entries.len(), 1);
+        assert_eq!(mreb_entries[0].material_id().as_str(), M1_FOUNDER_MREB_ID);
+        assert_eq!(mreb_entries[0].quantity(), MaterialQuantity::Count(M1_FOUNDER_MREB_SCAFFOLD_EQUIVALENTS));
         let PeptidoglycanCarrierContents::Present(carrier) = bundle.structural_inputs.pg_carrier else {
             panic!("provisional carrier pool is present");
         };
@@ -823,9 +829,10 @@ mod tests {
             1,
             1,
             1,
+            1,
         ).unwrap();
 
-        assert_eq!(ranges.len(), 4);
+        assert_eq!(ranges.len(), 5);
         assert_eq!(ranges.profile_id().unwrap(), &profile_id);
         ranges.validate_for_run().unwrap();
         assert!(ranges.iter().all(|range| range.is_required()));
@@ -848,6 +855,11 @@ mod tests {
             range.material_id().as_str() == M1_FOUNDER_PG_CARRIER_ID
                 && range.interval().minimum() == MaterialQuantity::Count(150_000)
                 && range.interval().maximum() == MaterialQuantity::Count(150_000)
+        ));
+        assert!(ranges.iter().any(|range|
+            range.material_id().as_str() == M1_FOUNDER_MREB_ID
+                && range.interval().minimum() == MaterialQuantity::Count(M1_FOUNDER_MREB_SCAFFOLD_MIN)
+                && range.interval().maximum() == MaterialQuantity::Count(M1_FOUNDER_MREB_SCAFFOLD_MAX)
         ));
     }
 
