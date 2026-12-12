@@ -121,3 +121,15 @@ These should be reused. Do not create competing status registers, roadmaps, or d
 3. Complete branch ancestry and unique-commit classification, preserving all unique work.
 4. Inspect CI, pull-request templates, hooks, and repository settings for workflow consistency.
 5. Propose a minimal, staged cleanup plan before moving or deleting anything.
+
+## 10. Prior cleanup branch relationship
+
+The existing `cleanup/repository-simplification` branch is not a simple unmerged copy of the active branch. Comparing it to `implementation/step-0-foundation` reports a divergent history: 556 commits ahead and 9 behind, with 117 differing paths. Its recorded work includes test-module extraction, small duplication removal, documentation navigation consolidation, and runtime module decomposition.
+
+**Disposition:** Preserve this branch and its record. Do not merge it wholesale into the active branch or delete it based on its name. Its completed work is already represented in later development history to some degree, but the divergent ancestry means each useful change must be verified against the current tree before any branch-retirement decision. This is a later repository-only task; no code from this branch is being cherry-picked or merged now.
+
+## 11. Workflow configuration observations
+
+The current CI workflow covers Rust formatting, Clippy, workspace tests, GUI build and browser tests. The PR template already enforces scientific traceability and cross-artifact reconciliation. These are useful existing controls and should be retained rather than replaced.
+
+A future workflow-only review should check whether formatting is invoked in check-only mode, whether dependency installation is reproducible, and whether the PR template offers an appropriate explicit not-applicable path for purely administrative changes. No workflow or template changes are made in this baseline pass.
