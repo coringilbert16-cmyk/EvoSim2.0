@@ -122,9 +122,10 @@ Evidence:
 | Non-scaffold MReB | Approximately 16,284 molecules | Remainder of the one total pool; not a second copy |
 | Length sensitivity | 100–500 nm | Literature/model comparison; derived scaffold contour equivalents 143–716 |
 | Additional bundle allowance | Not included in nominal | Bundle multiplicity is not quantified; treat 716 as a conservative contour-equivalent estimate, not total polymer mass |
-| Protofilament radius | 3.2 nm | Literature-derived structural estimate |
+| Protofilament diameter | 3.9 nm | Literature/model comparator |
 | Axial monomer spacing | 5.1 nm | Literature-derived structural estimate |
-| MReB Young’s modulus | 2 GPa | Model-derived actin-homolog comparator |
+| MReB Young’s modulus | 5 GPa | Model-derived actin-homolog comparator |
+| Whole-cell stiffness contribution | Approximately one half in an E. coli model | Comparator check only; not an M1 load-share coefficient |
 
 The nominal 716 scaffold monomer equivalents are derived from the native E. coli imaging comparator's 7.3 detected polymers per cell, 500 nm mean length and the 5.1 nm axial monomer spacing. This assumes one protofilament per detected contour and therefore undercounts if the observed structures are bundles. It is a conservative first-run contour-equivalent estimate, not a measured M1 fraction. The 17,000-molecule total pool comes from a separate slow-growth E. coli reference. These distinct datasets are combined only as a low-confidence profile estimate; sensitivity must include the 143–716 contour-equivalent range and a separate bundle-multiplicity uncertainty. Do not use the heterologous B. subtilis MreB/S2-cell report's “at least 50% polymerized” result as an M1 scaffold fraction; the 2026-12-12 evidence audit explicitly rejects that transfer.
 
@@ -136,7 +137,7 @@ Evidence:
 - Native E. coli polymer count, length and orientation study: https://pmc.ncbi.nlm.nih.gov/articles/PMC5018124/
 - Heterologous 50% polymerization study, explicitly excluded from the M1 fraction: https://pmc.ncbi.nlm.nih.gov/articles/PMC3206058/
 - Dersch et al. (2020), MReB membrane-associated polymerization and bundle structure: https://pmc.ncbi.nlm.nih.gov/articles/PMC7641798/
-- MreB filament mechanical model and protofilament diameter/elasticity assumptions: https://pmc.ncbi.nlm.nih.gov/articles/PMC3136767/
+- MreB filament mechanical model: 3.9 nm protofilament diameter, approximately 5 GPa Young's modulus, and an E. coli model in which the MreB bundle contributes about half of whole-cell stiffness: https://pmc.ncbi.nlm.nih.gov/articles/PMC3136767/
 
 ### Provisional PG mechanical properties
 
@@ -274,7 +275,7 @@ Change the smallest causal input supported by the trace. Do not tune unrelated p
 | PG mass | Model-derived from dry-mass and PG-component bounds | Low-moderate | Broad allometry and species-level composition uncertainty |
 | MReB total pool | Literature comparator | Moderate | E. coli K-12 reference, not M1 |
 | MReB scaffold contour-equivalent amount | Model-derived provisional estimate | Low | Combines native E. coli total-pool and polymer-imaging comparators; bundles may make the estimate low |
-| MReB filament geometry/modulus | Literature/model comparator | Low-moderate | Different species and modeling assumptions |
+| MReB filament geometry/modulus | Literature/model comparator | Low-moderate | Different species and modeling assumptions; whole-cell stiffness contribution is not a direct M1 load share |
 | PG carrier pool | Literature comparator | Low | Whole-cell reference estimate, not direct M1 carrier census |
 | ATP 2.4–3.5 mM | Literature comparator | Moderate | L. lactis at 30 °C under glucose-fed fermentation |
 | D1/D3/D4/D6/D7/D8 execution | Mechanism/integration state | Not a parameter confidence question | Missing execution contracts cannot be filled by numeric estimates |
