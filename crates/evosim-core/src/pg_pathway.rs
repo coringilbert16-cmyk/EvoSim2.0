@@ -579,7 +579,7 @@ pub fn with_m1_d6_precursor_and_nadph_regeneration_pathways(
             "glutamate",
             TransformationDefinitionId::new("mvs.pg.dapc_succinyl_dap_aminotransfer").unwrap(),
             1,
-            "glutamate",
+            "l-glutamate",
         ).expect("static D6 glutamate dependency"),
     ]);
     profile.with_required_transformation_dependencies(dependencies)
@@ -872,7 +872,7 @@ mod tests {
             edge.producer_id().as_str() == "mvs.pg.glms_udp_glcnac_precursor"
                 && edge.output_port_id() == "glutamate"
                 && edge.consumer_id().as_str() == "mvs.pg.dapc_succinyl_dap_aminotransfer"
-                && edge.input_port_id() == "glutamate"
+                && edge.input_port_id() == "l-glutamate"
         ));
     }
 
