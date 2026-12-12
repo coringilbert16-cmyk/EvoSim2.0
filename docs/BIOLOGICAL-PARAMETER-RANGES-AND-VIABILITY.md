@@ -179,3 +179,15 @@ The PG carrier is separately represented by its available, engaged and recovery/
 These are established structural accounting validators, not a complete biological joint-parameter-space implementation. The new range type does not yet bind intervals to these structures or validate every possible cross-domain combination. Other relationships—especially membrane composition constraints, scaffold composition/geometry/mechanical contribution, and ATP reserve versus actual bootstrap/maintenance demand—must use existing governing rules where available and remain unresolved where the law or evidence is not yet established.
 
 A dedicated integration test file now exercises the material-range collection contract: duplicate IDs, mixed profile scopes, empty sets, incompatible realized-value bases and evidence validation. The tests are authored but have not yet been executed; no passing result is claimed.
+
+## 2026-12-12 implementation update — material identity binding
+
+The first Rust range type now binds each MaterialQuantityParameterRange to an exact MaterialDefinitionId and material version. Its inventory-validation method checks the actual MaterialInventoryEntry supplied from the existing owner for:
+- exact material identity;
+- exact catalog definition version;
+- quantity basis compatibility; and
+- membership in the configured MaterialQuantityInterval.
+
+The owner is the existing structure/resource field from which the caller obtains the inventory entry. This avoids creating a parallel owner registry or inventory. Tests cover matching entries, wrong identity, wrong version, wrong quantity basis, out-of-range values, zero material version, profile-scope mismatch and duplicate parameter IDs.
+
+**Remaining boundary:** the M1 provisional parameter set is not yet instantiated as a complete range registry and passed through the Founder initializer. The range's required/optional marker is retained, but a plain vector cannot detect a required parameter declaration that was omitted entirely; that requires comparison with the selected profile's declared parameter IDs. The realized Founder value is validated against the range at the call boundary but is not yet retained as a separate persistent parameter-value record in the Founder seed. Cross-parameter coupled constraints are also not yet implemented.
