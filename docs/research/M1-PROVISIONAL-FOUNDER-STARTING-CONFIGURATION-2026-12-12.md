@@ -93,13 +93,14 @@ The 67% PG-family fraction is a profile-scoped comparator estimate, not a univer
 | Thickness sensitivity | 24.6–39.2 nm | Reported mean ± 1 SD; one biological replicate imaged |
 | Secondary mDAP-LAB comparison | 17–45 nm | L. plantarum prepared-section TEM across growth states; low-confidence only |
 | PG cross-linking index | 37.5% nominal | L. plantarum comparator during exponential growth |
-| Dry cell mass estimate | 105–386 fg | Broad bacterial dry-mass comparator/allometry |
+| Dry cell mass estimate | 105–287 fg | Bacterial dry-mass density range applied to the cell volume |
+| Nominal dry cell mass | 200 fg | Provisional midpoint for the first run |
 | Amino-sugar component fraction | 8.2% dry mass | Streptococcus thermophilus comparator; measured NAG/NAM-related component sum |
 | Approximate full-PG multiplier | 2× amino-sugar mass | Model-derived from an mDAP pentapeptide repeat with peptide-stem mass approximately equal to glycan mass |
 | PG mass | 32.8 fg nominal | Derived from 200 fg nominal dry mass × 8.2% × 2 |
-| PG mass sensitivity | 17.2–63.3 fg | Propagated broad dry-mass range with the same provisional 2× conversion |
+| PG mass sensitivity | 17.2–47.1 fg | Propagated dry-mass range with the same provisional 2× conversion |
 
-The 8.2% anchor is the reported sum of amino-sugar components in Streptococcus thermophilus; the paper explicitly says it does not report a complete PG mass fraction for that organism. To estimate total PG mass for the first run, apply an approximate 2× multiplier because an mDAP pentapeptide-bearing repeat has peptide-stem mass of roughly the same order as its NAG/NAM glycan mass. This is a transparent model-derived conversion, not a measurement. The exact stem length, crosslinks, terminal residue and modifications remain unresolved, so the estimate has low-to-moderate confidence. The broad dry-mass range is derived from published bacterial cell dry-mass/volume relationships and is deliberately retained as uncertain.
+The 8.2% anchor is the reported sum of amino-sugar components in Streptococcus thermophilus; the paper explicitly says it does not report a complete PG mass fraction for that organism. To estimate total PG mass for the first run, apply an approximate 2× multiplier because an mDAP pentapeptide-bearing repeat has peptide-stem mass of roughly the same order as its NAG/NAM glycan mass. This is a transparent model-derived conversion, not a measurement. The exact stem length, crosslinks, terminal residue and modifications remain unresolved, so the estimate has low-to-moderate confidence. The dry-mass interval is derived from the published bacterial dry-mass density range of 0.12–0.33 g/cm³ applied to the 0.87127 µm³ cell volume. The 1998 bacterial allometry gives a higher alternative estimate (about 386 fg); that value is not selected because, combined with the Lactococcus intracellular-volume conversion used below, it would imply an intracellular aqueous volume greater than the approved total cell volume. The density-bounded interval is retained as the physically coherent first-run range.
 
 For the first typed inventory, represent the sacculus on a **coarse-grained mass basis** using the existing PG-equivalent material identity, with a nominal 32.8 fg and the stated sensitivity interval. The value is a model-derived full-PG estimate built from the measured amino-sugar comparator and an explicit approximate peptide-stem mass conversion; it is not an exact full-sacculus mass. Do not pretend this establishes an exact muropeptide count or molecular formula. The approved mDAP-at-MurE chemotype and DapD→DapC→DapE→DapF succinylase route remain in force.
 
@@ -175,10 +176,14 @@ For the amount conversion, use the same study's stated average intracellular vol
 
 - Nominal ATP reserve: 3.5 mM × 0.600 fL ≈ 2.10 × 10⁻¹⁸ mol.
 - Active-state sensitivity at 2.4 mM: approximately 1.44 × 10⁻¹⁸ mol.
+- Propagating the 105–287 fg dry-mass interval through the same 3 µL/mg intracellular-volume conversion and the 2.4–3.5 mM ATP range gives approximately 7.56 × 10⁻¹⁹ to 3.01 × 10⁻¹⁸ mol.
 
 This is one organism-owned ATP reserve, not a second cytosolic ATP pool. ATP remains the single abstract spendable intracellular energy currency. D1 has exactly zero direct ATP effect; D2 retains the approved net yield of 2 ATP equivalents per glucose equivalent.
 
-Source: Even et al. (2002), Lactococcus lactis energetic parameters and intracellular ATP concentrations: https://onlinelibrary.wiley.com/doi/full/10.1046/j.1365-2958.2002.03086.x
+Sources:
+- Even et al. (2002), Lactococcus lactis energetic parameters, ATP concentrations and 3 mL/g intracellular-volume conversion: https://onlinelibrary.wiley.com/doi/full/10.1046/j.1365-2958.2002.03086.x
+- Bakken & Olsen (1983), bacterial dry-matter content and cell-volume conversion: https://pubmed.ncbi.nlm.nih.gov/16346263/
+- Loferer-Krössbacher et al. (1998), alternative bacterial dry-mass allometry, retained as a high comparator but not used as the first-run upper bound: https://pmc.ncbi.nlm.nih.gov/articles/PMC106103/
 
 ## 4. Process and capability state
 
