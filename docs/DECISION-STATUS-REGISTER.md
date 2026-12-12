@@ -2268,7 +2268,7 @@ This configuration does not close missing mechanisms: D1's passive-realizer law 
 
 ## 2026-12-12 implementation update — provisional T0 values are now typed inputs
 
-The provisional 10 nM glucose scenario is now materialized in the canonical M1 environment configuration as finite D-glucose stock in all 721 aqueous patches: 1.0e-17 mol per patch and 7.21e-15 mol total. The exact catalog identity/version is required. This is finite source stock only; it does not implement or authorize D1 uptake.
+The provisional 10 nM glucose scenario is now materialized in the canonical M1 environment configuration as finite D-glucose stock in all 721 aqueous patches: 1.0e-17 mol per patch and 7.21e-15 mol total. The exact catalog identity/version is required. This is finite source stock only; it does not implement or authorize D1 uptake. The authoritative renderer now displays this glucose stock alongside L-aspartate, with exact per-patch and world-total amounts from Rust state. Exact-head CI run #48984934240 passed Rust fmt, Clippy, 645 workspace tests, WASM build/smoke test, GUI production build and browser smoke test; the rendered Founder count remains zero.
 
 The structural T0 builder now creates the 16.8-million membrane-lipid point as 11,256,000 PG-family plus 5,544,000 other-family equivalents; 32.8 fg nominal PG mass with an exact parent-to-`surface:whole` regional allocation; and 150,000 total PG carrier equivalents partitioned as available at T0. The canonical catalog includes an explicit unresolved other-membrane-lipid-family token rather than fabricating a PE/cardiolipin split.
 
