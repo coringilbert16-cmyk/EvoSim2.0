@@ -5,16 +5,16 @@
 //! MreB polymerized fraction. See docs/M1-FOUNDER-T0-STRUCTURAL-BASELINE.md.
 
 use crate::{
-    configuration::{MaterialQuantityParameterRange, ParameterEvidence, ParameterProvenance, ConfigurationError},
+    configuration::{ConfigurationError, ConfigurationParameter, MaterialQuantityParameterRange, ParameterEvidence, ParameterProvenance, ParameterStatus},
     body_geometry::{
         BodyGeometryError, BodyShape, GeometryStatus, OrganismBodyGeometry,
         SurfaceCoordinateRegion,
     },
     identity::{MaterialDefinitionId, ParameterId, ProfileId, StructureId},
     material::{MaterialCatalog, MaterialDefinitionError, MaterialInventoryEntry},
-    quantity::{MassKg, MaterialQuantity, MaterialQuantityInterval, QuantityError},
+    quantity::{AmountOfSubstanceMol, MassKg, MaterialQuantity, MaterialQuantityInterval, QuantityError},
     organism::{
-        OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
+        AtpReserve, OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
         PeptidoglycanCarrierContents, StructureArchitecture, StructureComposition,
         StructureKind, StructureRegionMaterialAllocation, StructureState,
         StructureStateError, StructureSurfaceRegionState, StructuralFunction,
@@ -37,6 +37,42 @@ pub const M1_FOUNDER_MEMBRANE_PG_EQUIVALENTS: u64 = 11_256_000;
 pub const M1_FOUNDER_MEMBRANE_OTHER_EQUIVALENTS: u64 = 5_544_000;
 pub const M1_FOUNDER_PG_MASS_KG: f64 = 3.28e-17;
 pub const M1_FOUNDER_PG_CARRIER_TOTAL: u64 = 150_000;
+/// Nominal first-run ATP reserve: 3.5 mM × 0.600 fL intracellular aqueous
+/// volume. This is a provisional literature-comparator point, not an ATP
+/// production yield or a maintenance-viability claim.
+pub const M1_FOUNDER_ATP_RESERVE_MOL: f64 = 2.10e-18;
+
+/// Evidence-bearing ATP reserve candidate for the first Founder attempt.
+/// The same typed amount is used to initialize the authoritative ATP reserve
+/// and retained as configuration metadata for initializer validation.
+pub fn m1_provisional_founder_atp_parameter(
+    profile_id: ProfileId,
+) -> Result<ConfigurationParameter<AmountOfSubstanceMol>, ConfigurationError> {
+    ConfigurationParameter::new(
+        ParameterId::new("parameter:m1-atp-reserve").expect("static M1 ATP parameter ID"),
+        ParameterStatus::Provisional,
+        Some(AmountOfSubstanceMol::new(M1_FOUNDER_ATP_RESERVE_MOL)
+            .expect("static positive M1 ATP reserve")),
+        ParameterProvenance::new(
+            "mol",
+            "docs/research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md",
+            "3.5 mM comparator concentration multiplied by the model-derived 0.600 fL intracellular aqueous volume at the 200 fg nominal dry-mass point.",
+            profile_id,
+        )?,
+        true,
+    )
+}
+
+/// Build the authoritative ATP reserve from the same provisional parameter
+/// record that the strict Founder initializer validates.
+pub fn m1_provisional_founder_atp_reserve(
+    profile_id: ProfileId,
+) -> Result<(AtpReserve, ConfigurationParameter<AmountOfSubstanceMol>), ConfigurationError> {
+    let parameter = m1_provisional_founder_atp_parameter(profile_id)?;
+    let amount = *parameter.value().expect("resolved provisional ATP parameter");
+    Ok((AtpReserve::new(amount), parameter))
+}
+
 /// Profile-scoped reference identity only; not a T0 scaffold inventory.
 pub const M1_FOUNDER_MREB_ID: &str = "material:ecoli-k12-mreb-protein";
 
