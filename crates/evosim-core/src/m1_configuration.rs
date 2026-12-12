@@ -342,6 +342,19 @@ mod tests {
 
         assert_eq!(configuration.initial_world().patches().len(), 721);
         assert_eq!(configuration.catalog_version_id(), catalog.version_id());
+        assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
+        let glucose_total = configuration.initial_world().patches().iter().map(|patch| {
+            let entry = patch.material_inventories().iter()
+                .find(|entry| entry.material_id() == &glucose_id)
+                .expect("every M1 patch has the finite glucose source entry");
+            let MaterialQuantity::Amount(amount) = entry.quantity() else {
+                panic!("environmental glucose must use molar amount");
+            };
+            assert_eq!(entry.material_version(), 1);
+            assert!((amount.value() - 1.0e-17).abs() < 1.0e-30);
+            amount.value()
+        }).sum::<f64>();
+        assert!((glucose_total - 7.21e-15).abs() < 1.0e-27);
         configuration.validate_for_run().unwrap();
         configuration.validate_against_catalog(&catalog).unwrap();
         let run = crate::configuration::RunConfiguration::new(
