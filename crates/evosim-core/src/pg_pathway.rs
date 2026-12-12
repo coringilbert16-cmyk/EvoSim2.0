@@ -230,8 +230,11 @@ fn with_catalytic_machinery(
         }
     }
     let mut classes = profile.required_machinery_classes().to_vec();
-    if !classes.contains(&FunctionalMachineryClass::Fm06ConstituentProcessing) {
-        classes.push(FunctionalMachineryClass::Fm06ConstituentProcessing);
+    for definition in &definitions {
+        let class = definition.machinery_class();
+        if !classes.contains(&class) {
+            classes.push(class);
+        }
     }
     profile.with_catalytic_capabilities(definitions)?
         .with_required_capabilities(required)?
