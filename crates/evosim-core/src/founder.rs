@@ -329,6 +329,29 @@ mod tests {
     }
 
     #[test]
+    fn provisional_material_source_evidence_is_explicit_and_requires_rationale_and_uncertainty() {
+        let reference = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:estimated-stock").unwrap(), 1,
+        ).unwrap();
+        let unspecified = FounderMaterialProvenance::new(
+            reference.clone(), FounderMaterialOrigin::AbioticCompositeStock,
+        );
+        assert!(!unspecified.has_usable_source_evidence());
+
+        let estimated = FounderMaterialProvenance::new(
+            reference, FounderMaterialOrigin::AbioticCompositeStock,
+        ).with_source_evidence(FounderMaterialSourceEvidence::ProvisionalEstimate {
+            rationale: "Initial configurable T0 estimate pending calibration".to_owned(),
+            uncertainty: "Broad provisional range; not an experimental measurement".to_owned(),
+        });
+        assert!(estimated.has_usable_source_evidence());
+        assert!(matches!(
+            estimated.source_evidence(),
+            Some(FounderMaterialSourceEvidence::ProvisionalEstimate { .. })
+        ));
+    }
+
+    #[test]
     fn aggregate_body_geometry_requires_exact_profile_version_and_known_membrane_pg_regions() {
         let organism = geometry_bound_organism();
         let profile_id = organism.information().profile_binding().unwrap().profile_id().clone();
@@ -2048,7 +2071,7 @@ pub fn assess_founder_batch_integrated(
         .zip(seeds)
     {
         resolve_profile_bootstrap_gate(report, profile_result);
-        resolve_source_provenance_gate(report, seed.provenance());
+        resolve_source_provenance_gate(report, seed.provenance(), profile_result);
     }
 
     Ok(IntegratedFounderBatchAssessment { baseline, profile_results })
@@ -2075,8 +2098,9 @@ fn resolve_profile_bootstrap_gate(
 fn resolve_source_provenance_gate(
     report: &mut FounderReadinessReport,
     provenance: &FounderSeedProvenance,
+    profile_result: &Result<(), crate::founder_profile::FounderProfileError>,
 ) {
-    let has_complete_evidence = matches!(
+    let has_complete_evidence = profile_result.is_ok() && matches!(
         provenance.contents(),
         FounderSeedProvenanceContents::Present(records)
             if !records.is_empty() && records.iter().all(FounderMaterialProvenance::has_usable_source_evidence)
