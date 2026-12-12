@@ -300,7 +300,9 @@ pub fn build_m1_provisional_founder_structure_t0_inputs(
 
 /// Build the provisional structural T0 inputs and their matching profile-scoped
 /// parameter ranges together, so the selected catalog versions and values
-/// cannot drift between the two records. MReB remains caller-supplied.
+/// cannot drift between the two records. The caller supplies the MReB
+/// composition; use the from_evidence convenience builder for the selected
+/// 1,432-equivalent first-run point.
 pub fn build_m1_provisional_founder_structural_t0_bundle(
     material_catalog: &MaterialCatalog,
     profile_id: ProfileId,
