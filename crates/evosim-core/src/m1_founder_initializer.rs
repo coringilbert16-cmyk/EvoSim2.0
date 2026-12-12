@@ -6,7 +6,7 @@
 //! inputs and resolved against the exact run-pinned catalogs.
 
 use crate::{
-    configuration::{ConfigurationError, MaterialQuantityParameterRange, RunParameterSet},
+    configuration::{ConfigurationError, ConfigurationParameter, MaterialQuantityParameterRange, RunParameterSet},
     capability::CapabilityInstanceState,
     body_geometry::OrganismBodyGeometry,
     environment::OrganismSpatialState,
@@ -47,6 +47,8 @@ pub struct M1FounderT0Inputs {
     /// Evidence-backed ranges that must cover every actual structural material
     /// entry and the one finite PG carrier pool at initialization.
     pub structural_parameter_ranges: Vec<MaterialQuantityParameterRange>,
+    /// Evidence-bearing parameter that must match the single ATP reserve in `materials`.
+    pub atp_reserve_parameter: ConfigurationParameter<AmountOfSubstanceMol>,
     pub genome: HeritableInformationState,
     pub machinery_realizers: Vec<FunctionalRealizerState>,
     pub capability_instances: Vec<CapabilityInstanceState>,
@@ -62,6 +64,7 @@ pub struct M1FounderInitialization {
     seed: FounderSeedEnvelope,
     geometry: OrganismBodyGeometry,
     structural_parameter_ranges: Vec<MaterialQuantityParameterRange>,
+    atp_reserve_parameter: ConfigurationParameter<AmountOfSubstanceMol>,
 }
 
 impl M1FounderInitialization {
@@ -70,6 +73,7 @@ impl M1FounderInitialization {
     pub fn structural_parameter_ranges(&self) -> &[MaterialQuantityParameterRange] {
         &self.structural_parameter_ranges
     }
+    pub fn atp_reserve_parameter(&self) -> &ConfigurationParameter<AmountOfSubstanceMol> { &self.atp_reserve_parameter }
     pub fn into_seed(self) -> FounderSeedEnvelope { self.seed }
     pub fn into_seed_with_parameter_ranges(
         self,
@@ -97,6 +101,8 @@ pub enum M1FounderInitializationError {
     DuplicateStructuralMaterialRange(MaterialDefinitionId),
     UnexpectedStructuralParameterRange(ParameterId),
     OptionalStructuralParameterRange(ParameterId),
+    OptionalAtpReserveParameter,
+    AtpReserveParameterValueMismatch,
     Baseline(M1FounderBaselineBuildError),
     Machinery(FunctionalMachineryError),
     Information(InformationStateError),
@@ -125,6 +131,8 @@ impl std::fmt::Display for M1FounderInitializationError {
             Self::DuplicateStructuralMaterialRange(id) => write!(f, "M1 founder structural material {id} has more than one parameter range"),
             Self::UnexpectedStructuralParameterRange(id) => write!(f, "M1 founder structural parameter range {id} does not bind an actual structural or carrier inventory"),
             Self::OptionalStructuralParameterRange(id) => write!(f, "M1 founder required structural material range {id} is incorrectly marked optional"),
+            Self::OptionalAtpReserveParameter => f.write_str("M1 founder ATP reserve parameter must be required"),
+            Self::AtpReserveParameterValueMismatch => f.write_str("M1 founder ATP reserve parameter does not match the authoritative organism ATP reserve"),
             Self::Baseline(error) => write!(f, "M1 founder structural baseline failed: {error}"),
             Self::Machinery(error) => write!(f, "M1 founder machinery construction failed: {error}"),
             Self::Information(error) => write!(f, "M1 founder information construction failed: {error}"),
@@ -172,6 +180,12 @@ pub fn initialize_m1_founder_t0(
     }
     let profile = profile_catalog.resolve_profile(&inputs.profile_id, inputs.profile_version)
         .ok_or(M1FounderInitializationError::ProfileNotFound)?;
+
+    validate_m1_founder_atp_parameter(
+        &inputs.profile_id,
+        inputs.materials.resources().atp_reserve().amount(),
+        &inputs.atp_reserve_parameter,
+    )?;
 
     for (kind, architecture) in [
         (
@@ -276,9 +290,28 @@ pub fn initialize_m1_founder_t0(
         seed,
         geometry,
         structural_parameter_ranges: inputs.structural_parameter_ranges,
+        atp_reserve_parameter: inputs.atp_reserve_parameter,
     })
 }
 
+/// Validate that the evidence-bearing ATP parameter matches the organism's single authoritative ATP reserve.
+fn validate_m1_founder_atp_parameter(
+    profile_id: &ProfileId,
+    actual_reserve: AmountOfSubstanceMol,
+    parameter: &ConfigurationParameter<AmountOfSubstanceMol>,
+) -> Result<(), M1FounderInitializationError> {
+    parameter.validate_for_run().map_err(M1FounderInitializationError::ParameterRange)?;
+    if parameter.provenance().profile_scope() != profile_id {
+        return Err(M1FounderInitializationError::ParameterRange(ConfigurationError::ProfileScopeMismatch));
+    }
+    if !parameter.is_required() {
+        return Err(M1FounderInitializationError::OptionalAtpReserveParameter);
+    }
+    if parameter.value().is_none_or(|value| value.value() != actual_reserve.value()) {
+        return Err(M1FounderInitializationError::AtpReserveParameterValueMismatch);
+    }
+    Ok(())
+}
 /// Require one exact profile-scoped range for every structural material and
 /// the finite PG carrier pool. This validates the actual inventory quantities;
 /// it does not turn the ranges into a distribution or a viability criterion.
@@ -381,7 +414,7 @@ mod tests {
             InternalResourceType, OrganismResourceState, ResourcePoolContents,
             ResourcePoolState,
         },
-        quantity::{MaterialQuantity, MaterialQuantityInterval},
+        quantity::{AmountOfSubstanceMol, MaterialQuantity, MaterialQuantityInterval},
     };
 
     fn empty_material_state() -> OrganismMaterialState {
@@ -454,6 +487,28 @@ mod tests {
         (structures, ranges)
     }
 
+    #[test]
+    fn provisional_atp_parameter_is_bound_to_the_authoritative_reserve() {
+        let profile_id = ProfileId::new("profile:m1-atp-range-test").unwrap();
+        let (reserve, parameter) = crate::m1_founder_baseline::m1_provisional_founder_atp_reserve(profile_id.clone()).unwrap();
+        assert_eq!(reserve.amount().value(), 2.10e-18);
+        assert!(validate_m1_founder_atp_parameter(&profile_id, reserve.amount(), &parameter).is_ok());
+    }
+
+    #[test]
+    fn atp_parameter_rejects_wrong_profile_scope() {
+        let profile_id = ProfileId::new("profile:m1-atp-range-test").unwrap();
+        let other_profile = ProfileId::new("profile:other").unwrap();
+        let (_, parameter) = crate::m1_founder_baseline::m1_provisional_founder_atp_reserve(other_profile).unwrap();
+        assert!(matches!(validate_m1_founder_atp_parameter(&profile_id, AmountOfSubstanceMol::new(2.10e-18).unwrap(), &parameter), Err(M1FounderInitializationError::ParameterRange(ConfigurationError::ProfileScopeMismatch))));
+    }
+
+    #[test]
+    fn atp_parameter_rejects_a_value_different_from_the_actual_reserve() {
+        let profile_id = ProfileId::new("profile:m1-atp-range-test").unwrap();
+        let (_, parameter) = crate::m1_founder_baseline::m1_provisional_founder_atp_reserve(profile_id.clone()).unwrap();
+        assert_eq!(validate_m1_founder_atp_parameter(&profile_id, AmountOfSubstanceMol::new(1.0e-18).unwrap(), &parameter), Err(M1FounderInitializationError::AtpReserveParameterValueMismatch));
+    }
     #[test]
     fn initializer_range_gate_validates_every_actual_structural_and_carrier_entry() {
         let profile_id = ProfileId::new("profile:m1-range-test").unwrap();
