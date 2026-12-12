@@ -345,4 +345,29 @@ mod tests {
         assert_eq!(reference.scaffold_fraction(), None);
         assert!(!reference.mechanical_geometry_is_resolved());
     }
+    #[test]
+    fn canonical_profile_factory_rejects_caller_supplied_fm02_d1_capability() {
+        let profile_id = ProfileId::new("profile:test:m1-founder").unwrap();
+        let result = build_m1_founder_profile_catalog(
+            CatalogVersionId::new("catalog:test:m1-profile").unwrap(),
+            profile_id.clone(),
+            1,
+            M1FounderProfileInputs {
+                transport_capabilities: vec![
+                    m1_d1_passive_glucose_capability(&profile_id),
+                ],
+                mreb_profile_binding: Some(MrebProfileBinding::new(
+                    profile_id, 1,
+                    EcoliK12MrebProfileReference::slow_growth_founder_reference(),
+                ).unwrap()),
+                ..M1FounderProfileInputs::default()
+            },
+        );
+
+        assert!(matches!(
+            result,
+            Err(M1FounderProfileBuildError::UnexpectedFm02Capability(_))
+        ));
+    }
+
 }
