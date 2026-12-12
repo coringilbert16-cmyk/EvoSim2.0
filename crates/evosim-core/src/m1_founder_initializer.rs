@@ -284,11 +284,12 @@ pub fn initialize_m1_founder_t0(
 /// it does not turn the ranges into a distribution or a viability criterion.
 fn validate_m1_founder_structural_parameter_ranges(
     profile_id: &ProfileId,
-    ranges: &Vec<MaterialQuantityParameterRange>,
+    ranges: &[MaterialQuantityParameterRange],
     structures: &crate::organism::OrganismStructureState,
 ) -> Result<(), M1FounderInitializationError> {
-    ranges.validate_for_run().map_err(M1FounderInitializationError::ParameterRange)?;
-    let range_profile = ranges.profile_id().map_err(M1FounderInitializationError::ParameterRange)?;
+    let parameter_set = ranges.to_vec();
+    parameter_set.validate_for_run().map_err(M1FounderInitializationError::ParameterRange)?;
+    let range_profile = parameter_set.profile_id().map_err(M1FounderInitializationError::ParameterRange)?;
     if range_profile != profile_id {
         return Err(M1FounderInitializationError::ParameterRange(
             ConfigurationError::ProfileScopeMismatch,
