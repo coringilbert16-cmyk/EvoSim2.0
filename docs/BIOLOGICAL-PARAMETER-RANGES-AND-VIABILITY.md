@@ -168,3 +168,14 @@ This is not yet the complete M1 parameter-space model:
 - it does not make any existing unresolved T0 quantity resolved.
 
 The next increment should define typed joint-constraint records for the actual M1 dependencies, reusing existing exact-sum, regional-allocation, geometry, capacity and energy validation wherever those contracts already exist. Only after that should founder initialization consume a selected point while preserving its range references.
+
+
+## Follow-up implementation review — existing coupled validation reuse
+
+A review of the active M1 structural implementation confirms that one important coupled constraint already exists and should be reused rather than reimplemented: StructureState::with_regional_material_allocations validates the PG regional partition against the parent PG composition. It requires the same declared regions, exact material identity/version matches, compatible quantity bases, and exact equality between each parent's quantity and the sum assigned across regions. Regional allocations are explicitly a partition of the parent inventory, not additional material ownership.
+
+The PG carrier is separately represented by its available, engaged and recovery/recycling partitions; its total is derived from those quantities. The organism structure aggregate also checks ownership uniqueness against internal resources, acquired materials and other structures.
+
+These are established structural accounting validators, not a complete biological joint-parameter-space implementation. The new range type does not yet bind intervals to these structures or validate every possible cross-domain combination. Other relationships—especially membrane composition constraints, scaffold composition/geometry/mechanical contribution, and ATP reserve versus actual bootstrap/maintenance demand—must use existing governing rules where available and remain unresolved where the law or evidence is not yet established.
+
+A dedicated integration test file now exercises the material-range collection contract: duplicate IDs, mixed profile scopes, empty sets, incompatible realized-value bases and evidence validation. The tests are authored but have not yet been executed; no passing result is claimed.
