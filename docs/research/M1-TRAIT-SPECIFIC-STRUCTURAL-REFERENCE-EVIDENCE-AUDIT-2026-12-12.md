@@ -150,3 +150,24 @@ A closer read of the 2021 TEM thickness paper reveals two additional transfer li
 2. The cells were statically cultured in MRS at 30 °C. For TEM, they were fixed with glutaraldehyde/osmium, dehydrated through an ethanol series, and embedded in resin before the PG layer was measured. The 17 nm and 45 nm values are therefore prepared-section TEM measurements, not direct hydrated in-situ wall-thickness measurements under the M1 20 °C/pH 7.2 freshwater-like conditions.
 
 The 17–45 nm observations remain useful evidence that the reported PG layer thickens substantially across the paper's growth-phase conditions. They are **not** a clean quantitative transfer interval for M1. Treat the numerical values as low-confidence comparator observations only; do not select either value or the interval as M1 geometry without a transfer/measurement model. This further supports leaving the production PG section geometry and strength unresolved for now.
+
+
+## 2026-12-12 secondary wall-thickness and MReB-polymerization comparators
+
+### Secondary LAB wall-thickness comparator: *Lactococcus lactis* FM03
+
+A 2026 chemostat study reports TEM-measured cell-wall thicknesses of 23.5 ± 2.4 nm at pH 6, 31.9 ± 7.3 nm at pH 7 and 44.3 ± 5.9 nm at pH 8 for *L. lactis* FM03. Cultures were anaerobic at 30 °C, with a dilution rate of 0.2 h⁻¹. This is a useful secondary LAB physical comparator because pH 7 is close to the M1 pH 7.2 reference and the steady chemostat condition is better defined than a batch growth-phase label.
+
+It is not a direct M1 PG thickness: the organism is *L. lactis* (a lysine-type PG comparator, not the selected mDAP-at-MurE profile); the measurement is whole cell-wall thickness including associated wall polymers rather than purified PG alone; TEM used fixation and graded dehydration; and only one biological replicate was imaged per pH condition. Therefore 31.9 ± 7.3 nm is a secondary candidate envelope comparator, not an approved M1 wall thickness or PG geometry input. The study demonstrates that pH-dependent envelope remodeling can materially change the measured thickness.
+
+### MReB polymerized fraction: superficially attractive number rejected
+
+A paper reports at least 50% of MreB proteins in an assembled/insoluble fraction, but the experiment expressed *B. subtilis* MreB orthologs in an S2 heterologous cell system. It is not a native *E. coli* K-12 MreB fraction and not *L. plantarum* MReB1/MReB2. The paper also notes that lysis may disrupt filaments, making its estimate a lower bound for that heterologous setup only. This number must not be applied to the M1 scaffold-incorporated fraction.
+
+Native *E. coli* evidence in this review establishes total cellular abundance, polymerization competence in vitro and a whole-cell bending response to MReB depolymerization. It still does not quantify the native scaffold-incorporated fraction or a transferable filament mass/geometry. Keep MReB scaffold composition unresolved.
+
+### Sources
+
+- Bendig et al. (2026), *Proteomic Analysis of Lactococcus lactis FM03 Under Prolonged Alkaline Stress*: https://doi.org/10.1111/1462-2920.70381
+- *Bacillus subtilis* MreB orthologs self-organize in a heterologous S2 cell system; at-least-50% assembled fraction is not a native M1 transfer: https://pmc.ncbi.nlm.nih.gov/articles/PMC3206058/
+- Nurse & Marians (2013), purified *E. coli* MreB polymerization properties and 1.5 µM in-vitro critical concentration: https://doi.org/10.1074/jbc.M112.413708
