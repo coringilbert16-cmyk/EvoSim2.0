@@ -1,10 +1,10 @@
 //! Canonical M1 founder profile assembly.
 //!
-//! The factory composes the approved founder structure/machinery requirements
-//! and the curated FM06 PG precursor plus FM10 oxidative-PPP NADPH-supply
-//! pathways. Other machinery definitions are supplied by the caller as exact,
-//! profile-scoped transport and/or catalytic capabilities. Nothing is
-//! invented here: missing classes or unresolved evidence fail closed.
+//! The factory composes the approved founder structure/machinery requirements,
+//! canonical ATP-neutral D1 glucose transfer, and the curated FM06 PG precursor
+//! plus FM10 oxidative-PPP NADPH-supply pathways. Other machinery definitions
+//! are supplied by the caller as exact, profile-scoped transport and/or
+//! catalytic capabilities. Missing classes or unresolved evidence fail closed.
 
 use crate::{
     capability::{
