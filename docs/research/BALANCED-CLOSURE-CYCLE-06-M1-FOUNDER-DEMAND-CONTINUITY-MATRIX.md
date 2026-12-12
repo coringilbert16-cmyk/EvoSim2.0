@@ -3,7 +3,10 @@
 **Record:** BCC6-M1-DEMAND-CONTINUITY-01  
 **Date:** 2026-12-04  
 **Status:** Integrated dependency audit and closure work plan; no new transporter, enzyme set, source recipe, stoichiometric coefficient, kinetic parameter or M1 viability claim is approved.  
-**Authority:** AUD-089, AUD-112, AUD-117–130; BCC4-D1-D10-MATRIX-01; BCC4-SOURCE-LIFECYCLE-01; BCC5-SOURCE-STRATEGY-01; BCC5-AA-DEC-01.
+**Authority:** AUD-089, AUD-112, AUD-117–130, AUD-126; BCC145; BCC182; BCC4-D1-D10-MATRIX-01; BCC4-SOURCE-LIFECYCLE-01; BCC5-SOURCE-STRATEGY-01; BCC5-AA-DEC-01.
+
+> **PG chemotype supersession — 2026-12-12:** The PG stem/bridge demand statements in this document predate BCC145 and are not valid for the first M1 profile. BCC145 selects mDAP at MurE; BCC182 selects the succinylase mDAP route at the identity/balance level. The older L-Lys³ plus D-Asp bridge/AslA demand is superseded (see AUD-126 and BCC182). D-Asp is not mDAP. No D-Asp bridge, L-Lys stem position, D-Lac terminal residue, mDAP amidation, O-acetylation or specific crosslink architecture is selected by BCC145. The exact remaining stem/terminal chemistry and crosslink configuration must be closed separately.
+
 
 ## 1. Purpose
 
@@ -34,7 +37,7 @@ This is not a molecule-by-molecule cell model. It uses functional machinery clas
 | Nitrogen and precursor processing (D5) | Required processing capability for selected nitrogen sources and precursor formation | Renew enzymes/cofactors and maintain substrate supply | Nitrogen-bearing acquired compounds; carbon skeletons and other route co-inputs | GS/GOGAT-like alternative requires ATP, reducing equivalents and carbon skeletons; direct glutamine/glutamate route still needs downstream accounting | Candidate route only; species-level chemistry open |
 | Amino-acid supply and biosynthesis | Aggregate amino-acid acquisition and only those biosynthetic capabilities actually enabled | Replenish amino-acid pools for machinery renewal and PG precursor synthesis | Finite abiotic amino-acid set sufficient for actual founder machinery and PG chemistry; internal synthesis where complete | Nitrogen/carbon/sulfur allocation; ATP and redox per selected route; no universal auxotrophy list | Policy approved; exact set/amounts and route coverage open |
 | PG sugar precursors | Functional aggregate precursor synthesis capability | Replenish UDP-GlcNAc and UDP-MurNAc through ordinary D5/D6 operations | Glucose-derived carbon; nitrogen donor; phosphate/nucleotide and other typed precursors | UTP, PEP, NADPH, acetyl-CoA and route-specific energy/cofactor effects | Qualitative pathway mapped; equations and route realizers open |
-| PG stem and bridge precursors | Functional stem assembly, stereochemical conversion and bridge installation capabilities | Replenish stem/bridge precursor pool for sacculus repair and growth | L-Ala, L-Glu-derived γ-D-Glu (or a separately supported source), L-Lys, L-Asp-derived D-Asp, D-Ala-D-Ala | D-Ala formation and D-Ala-D-Ala ligation require supported transformations; L-Asp→D-Asp racemization and ATP-dependent AslA bridge ligation must be explicit. Exact ATP/cofactor costs are not assumed | Chemotype approved; precursor route equations and energetic effects open |
+| PG stem and bridge precursors | Functional stem assembly for BCC145 mDAP-at-MurE profile; remaining stem/terminal and crosslink chemistry unresolved | Replenish only the precursor vector defined by the later profile closure | UDP-MurNAc-pentapeptide precursor family, L-Ala, γ-D-Glu, mDAP, D-Ala-D-Ala candidate; no L-Lys³/D-Asp bridge demand selected | BCC145 selects mDAP at MurE; BCC182 closes the succinylase route identities/balances but not finite source or execution. Exact terminal residue, stem modifications, crosslink topology, ATP/cofactor and D7 assembly remain open | mDAP identity selected; complete PG precursor/assembly route unresolved |
 | PG carrier and sacculus assembly | Aggregate sacculus, reusable undecaprenyl carrier states, lipid I/II loading/translocation and polymerization/crosslinking machinery | Carrier recycling; PG remodeling/repair; preserve exclusive carrier state and sacculus ownership | UDP-sugars, completed stem/bridge precursors, conserved carrier | MraY/MurG-like functions, translocation, PBPs and hydrolase/remodeling capabilities; target-specific energy effects | Aggregate representation approved; complete lifecycle route open |
 | Membrane lipid production and renewal | Aggregate membrane and functional lipid synthesis/assembly capability | Produce/assemble/integrate new lipids; repair and turnover without founder-only seed | Acetyl-CoA/carbon, phosphate, glycerol-phosphate/headgroup precursors, required ions | FASII-like synthesis requires route-specific ATP and reducing equivalents; downstream acyl transfer/headgroup route for selected profile is not closed | Candidate architecture only; route and insertion open |
 | Nucleotide and cofactor supply | Functional aggregate nucleotide/cofactor pools and regeneration machinery required by enabled routes | Replenish NTPs and redox/transfer cofactors for expression, PG, membrane and metabolism | Carbon, nitrogen, orthophosphate and any defined salvage substrates | ATP is sole spendable abstract energy ledger; UTP/GTP/CTP, NAD(P)(H), PEP, acetyl-CoA and carriers remain distinct typed states | Minimum species and regeneration routes open |
@@ -45,9 +48,9 @@ This is not a molecule-by-molecule cell model. It uses functional machinery clas
 
 The approved PG chemotype fixes a limited, explicit structural demand, but does not by itself finalize the whole founder amino-acid recipe.
 
-- The stem requires L-Ala, γ-D-Glu, L-Lys and D-Ala-D-Ala.
-- The bridge requires D-Asp attached to L-Lys³; the approved candidate path is L-Asp racemization followed by ATP-dependent AslA ligation.
-- The route must not assume that D-Ala, D-Glu or D-Asp are automatically available because the corresponding L-amino acid is supplied. Each stereochemical conversion or direct source requires an explicit supported realizer.
+- First-profile stem demand follows BCC145 mDAP at MurE; L-Lys³ is not selected. L-Ala and γ-D-Glu remain candidate stem precursors, while exact terminal chemistry remains open.
+- No first-profile D-Asp bridge or AslA ligation is selected. Retain the D-Asp/AslA route only as an alternative-profile branch.
+- The route must not assume that D-Ala or D-Glu are automatically available because the corresponding L-amino acid is supplied. Each selected stereochemical conversion or direct source requires an explicit supported realizer. D-Asp is not mDAP and is not a first-profile bridge demand.
 - D-Ala-D-Ala formation is a distinct precursor operation; its substrate and energetic accounting must be explicit.
 - Protein/machinery demand adds an aggregate composition requirement derived from the actual selected founder functional machinery. No exact amino-acid vector can be specified before that machinery set is bounded.
 - Therefore the external source set must cover only the actual founder demand not met by complete enabled internal routes. This is a finite defined set, not a universal 20-amino-acid recipe.
@@ -57,7 +60,7 @@ The approved PG chemotype fixes a limited, explicit structural demand, but does 
 Advance all connected gaps together, without prematurely completing one isolated pathway:
 
 1. **Founder demand contract:** bound the minimum functional machinery classes and their aggregate substrate/cofactor requirements. Do not select individual proteins or a strain genome as a shortcut.
-2. **PG precursor graph:** close sugar, stem, stereochemical conversion, D-Ala-D-Ala, D-Asp/AslA, carrier, translocation, polymerization and remodeling effects at a consistent coarse-grained level.
+2. **PG precursor graph:** close sugar, mDAP succinylase source/synthesis, remaining stem/terminal chemistry, carrier, translocation, polymerization/crosslinking and remodeling effects at a consistent coarse-grained level. D-Asp/AslA is alternative-profile only.
 3. **Membrane renewal graph:** select one coherent profile-compatible fatty-acid/phospholipid assembly and insertion route, or document why an alternative is required.
 4. **Carbon/energy integration:** preserve D1 transfer and D2 +2 net ATP boundary; close D3 lactate disposition; ensure precursor carbon branches, ATP and redox carriers do not double-count or appear freely.
 5. **N/P/S/amino-acid acquisition:** close source-specific D4 transport and D5 processing with source depletion, destination credit, constituent balance, transport energy and local availability.
@@ -69,7 +72,7 @@ Advance all connected gaps together, without prematurely completing one isolated
 
 - Minimum selected functional machinery set and aggregate amino-acid demand vector.
 - Exact amino-acid source identities, quantities, provenance, transporters and coupling.
-- Complete L/D stereochemical routes for PG precursors, D-Ala-D-Ala formation and D-Asp bridge ligation.
+- Complete selected L/D stereochemical routes for PG precursors and D-Ala-D-Ala formation, plus mDAP source/synthesis and downstream assembly. D-Asp bridge ligation is not selected for the first profile.
 - Full PG sugar precursor stoichiometry, carrier transitions, translocation, polymerization, crosslinking and hydrolase remodeling.
 - Coherent membrane fatty-acid, phospholipid headgroup, assembly, insertion and turnover route.
 - Exact nucleotide/cofactor species, regeneration routes and typed quantity bases.
@@ -96,3 +99,7 @@ This is a functional-class contract, not a molecular inventory or closed pathway
 The companion [BCC25-M1-AA-DEMAND-ENVELOPE-01](BALANCED-CLOSURE-CYCLE-25-M1-AGGREGATE-AMINO-ACID-DEMAND-ENVELOPE.md) now formalizes the symbolic split between (a) R3 proteinogenic L-amino-acid demand derived from selected aggregate machinery composition and renewal extent, and (b) separately typed PG L/D precursor demand. It defines one shared finite pool for compatible L forms, distinct D-form/dipeptide states, a source-deficit identity, and rules for counting only T0 composite fractions that a complete enabled route can actually release or convert.
 
 This closes the accounting method only. It does not define the selected machinery renewal target, numerical composition vector, PG target basis/bridge occupancy, source set, route, quantity or energy coefficient. The exact demand vector remains unresolved and must not be replaced by an arbitrary universal amino-acid recipe.
+
+## 2026-12-12 PG chemotype reconciliation
+
+The PG-specific demand statements above are now corrected to the BCC145 first-profile mDAP choice. The previous L-Lys³/D-Asp bridge/AslA path is historical and superseded by BCC145/AUD-126, as confirmed by BCC182. Do not use the old row or narrative fragments as a live T0 amino-acid demand. mDAP source quantity, full stem/terminal chemistry, modifications, crosslink architecture, PG amount and D7/D8 execution remain unresolved.

@@ -9,30 +9,20 @@ use crate::{
         BodyGeometryError, BodyShape, GeometryStatus, OrganismBodyGeometry,
         SurfaceCoordinateRegion,
     },
-    identity::{MaterialDefinitionId, ProfileId, StructureId},
-    material::{MaterialDefinitionError, MaterialInventoryEntry},
+    identity::{ProfileId, StructureId},
     organism::{
         OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
-        PeptidoglycanCarrierContents, PeptidoglycanCarrierPool, StructureArchitecture, StructureComposition,
+        PeptidoglycanCarrierContents, StructureArchitecture, StructureComposition,
         StructureKind, StructureRegionMaterialAllocation, StructureState,
         StructureStateError, StructureSurfaceRegionState, StructuralFunction,
         StructuralIntegrity,
     },
-    quantity::MaterialQuantity,
 };
 
 pub const M1_FOUNDER_CAPSULE_LENGTH_METRES: f64 = 2.0e-6;
 pub const M1_FOUNDER_CAPSULE_DIAMETER_METRES: f64 = 0.8e-6;
 pub const M1_FOUNDER_SURFACE_AREA_SQUARE_METRES: f64 = 5.026_548_245_743_669e-12;
 pub const M1_FOUNDER_VOLUME_CUBIC_METRES: f64 = 8.712_683_625_955_692e-19;
-
-pub const M1_FOUNDER_MEMBRANE_PE_LIPID_COUNT: u64 = 12_566_370;
-pub const M1_FOUNDER_MEMBRANE_PG_LIPID_COUNT: u64 = 3_351_032;
-pub const M1_FOUNDER_MEMBRANE_CL_LIPID_COUNT: u64 = 837_758;
-pub const M1_FOUNDER_PG_REPEAT_UNIT_COUNT: u64 = 2_010_619;
-/// Approximate whole-cell UndP/UndPP carrier pool from E. coli literature.
-pub const M1_FOUNDER_PG_CARRIER_COUNT: u64 = 150_000;
-
 
 pub const M1_FOUNDER_MEMBRANE_PE_ID: &str = "material:cg-phosphatidylethanolamine";
 pub const M1_FOUNDER_MEMBRANE_PG_ID: &str = "material:cg-phosphatidylglycerol";
@@ -42,21 +32,13 @@ pub const M1_FOUNDER_PG_CARRIER_ID: &str = "material:cg-undecaprenyl-carrier";
 /// Profile-scoped reference identity only; not a T0 scaffold inventory.
 pub const M1_FOUNDER_MREB_ID: &str = "material:ecoli-k12-mreb-protein";
 
-fn count_entry(id: &str, count: u64) -> Result<MaterialInventoryEntry, MaterialDefinitionError> {
-    MaterialInventoryEntry::new(
-        MaterialDefinitionId::new(id).expect("static material IDs are non-empty"),
-        1,
-        MaterialQuantity::Count(count),
-    )
-}
-
-
 #[derive(Debug)]
 pub enum M1FounderBaselineBuildError {
     PgCarrierUnresolved,
     PgCarrierAbsent,
     PgCarrierNotPositive,
-    Material(MaterialDefinitionError),
+    StructureCompositionUnresolved(StructureKind),
+    PgRegionalAllocationsUnresolved,
     Structure(StructureStateError),
     Geometry(BodyGeometryError),
 }
@@ -67,7 +49,8 @@ impl std::fmt::Display for M1FounderBaselineBuildError {
             Self::PgCarrierUnresolved => f.write_str("M1 founder requires an explicitly quantified PG carrier pool"),
             Self::PgCarrierAbsent => f.write_str("M1 founder cannot start without a PG carrier pool"),
             Self::PgCarrierNotPositive => f.write_str("M1 founder PG carrier pool must have positive total stock"),
-            Self::Material(error) => write!(f, "founder baseline material construction failed: {error}"),
+            Self::StructureCompositionUnresolved(kind) => write!(f, "M1 founder {kind:?} composition is unresolved or has no positive material"),
+            Self::PgRegionalAllocationsUnresolved => f.write_str("M1 founder PG regional material allocation is unresolved"),
             Self::Structure(error) => write!(f, "founder baseline structure construction failed: {error}"),
             Self::Geometry(error) => write!(f, "founder baseline geometry construction failed: {error:?}"),
         }
@@ -76,9 +59,6 @@ impl std::fmt::Display for M1FounderBaselineBuildError {
 
 impl std::error::Error for M1FounderBaselineBuildError {}
 
-impl From<MaterialDefinitionError> for M1FounderBaselineBuildError {
-    fn from(error: MaterialDefinitionError) -> Self { Self::Material(error) }
-}
 impl From<StructureStateError> for M1FounderBaselineBuildError {
     fn from(error: StructureStateError) -> Self { Self::Structure(error) }
 }
@@ -86,41 +66,86 @@ impl From<BodyGeometryError> for M1FounderBaselineBuildError {
     fn from(error: BodyGeometryError) -> Self { Self::Geometry(error) }
 }
 
-/// Build the finite T0 membrane, PG sacculus and MreB-like cortical assembly
-/// using the existing structure/material owner model. No resource or acquired
-/// stock is created; each quantity has exactly one structural owner.
-/// The carrier state is explicit and must be supplied by the founder initializer.
-pub fn build_m1_founder_structures_with_pg_carrier(
+/// Explicit structural T0 inputs. Quantities are supplied by the selected
+/// profile with evidence and provenance; this type does not choose defaults.
+pub struct M1FounderStructureT0Inputs {
+    pub membrane_composition: StructureComposition,
+    pub peptidoglycan_composition: StructureComposition,
+    pub pg_regional_material_allocations: Vec<StructureRegionMaterialAllocation>,
+    pub mreb_composition: StructureComposition,
+    pub pg_carrier: PeptidoglycanCarrierContents,
+}
+
+fn require_positive_composition(
+    composition: &StructureComposition,
+    kind: StructureKind,
+) -> Result<(), M1FounderBaselineBuildError> {
+    match composition {
+        StructureComposition::Present(entries)
+            if !entries.is_empty() && entries.iter().any(|entry| entry.quantity().is_positive()) => Ok(()),
+        StructureComposition::Present(_) | StructureComposition::Unresolved => {
+            Err(M1FounderBaselineBuildError::StructureCompositionUnresolved(kind))
+        }
+    }
+}
+
+/// Build a publishable structural set only from caller-supplied, positive,
+/// evidence-backed compositions and a complete PG regional material partition.
+pub fn build_m1_founder_structures_with_t0_inputs(
     materials: &OrganismMaterialState,
-    pg_carrier: PeptidoglycanCarrierContents,
+    inputs: M1FounderStructureT0Inputs,
 ) -> Result<OrganismStructureState, M1FounderBaselineBuildError> {
-    match &pg_carrier {
+    match &inputs.pg_carrier {
         PeptidoglycanCarrierContents::Present(carrier) if carrier.has_positive_total() => {}
         PeptidoglycanCarrierContents::Present(_) => return Err(M1FounderBaselineBuildError::PgCarrierNotPositive),
         PeptidoglycanCarrierContents::ExplicitlyAbsent => return Err(M1FounderBaselineBuildError::PgCarrierAbsent),
         PeptidoglycanCarrierContents::Unresolved => return Err(M1FounderBaselineBuildError::PgCarrierUnresolved),
     }
-    build_m1_founder_structures_inner(materials, pg_carrier)
+    require_positive_composition(&inputs.membrane_composition, StructureKind::CytoplasmicMembrane)?;
+    require_positive_composition(&inputs.peptidoglycan_composition, StructureKind::PeptidoglycanSacculus)?;
+    require_positive_composition(&inputs.mreb_composition, StructureKind::InternalAssembly)?;
+    if inputs.pg_regional_material_allocations.is_empty() {
+        return Err(M1FounderBaselineBuildError::PgRegionalAllocationsUnresolved);
+    }
+    build_m1_founder_structures_inner(
+        materials,
+        inputs.membrane_composition,
+        inputs.peptidoglycan_composition,
+        Some(inputs.pg_regional_material_allocations),
+        inputs.mreb_composition,
+        inputs.pg_carrier,
+    )
 }
 
-/// Provisional structural-only builder. Retains an unresolved carrier and
-/// therefore cannot by itself produce a publishable M1 founder.
+/// Provisional architecture-only builder. It preserves the three approved
+/// structures but deliberately leaves all material compositions, PG regional
+/// allocation and the carrier pool unresolved. It cannot publish an M1 founder.
 pub fn build_m1_founder_structures(
     materials: &OrganismMaterialState,
 ) -> Result<OrganismStructureState, M1FounderBaselineBuildError> {
-    build_m1_founder_structures_inner(materials, PeptidoglycanCarrierContents::Unresolved)
+    build_m1_founder_structures_inner(
+        materials,
+        StructureComposition::Unresolved,
+        StructureComposition::Unresolved,
+        None,
+        mreb_assembly_composition(),
+        PeptidoglycanCarrierContents::Unresolved,
+    )
 }
 
 fn build_m1_founder_structures_inner(
     materials: &OrganismMaterialState,
+    membrane_composition: StructureComposition,
+    pg_composition: StructureComposition,
+    pg_regional_allocations: Option<Vec<StructureRegionMaterialAllocation>>,
+    mreb_composition: StructureComposition,
     pg_carrier: PeptidoglycanCarrierContents,
 ) -> Result<OrganismStructureState, M1FounderBaselineBuildError> {
-    let membrane_entries = membrane_material_entries()?;
     let membrane = StructureState::new(
         StructureId::new("structure:cytoplasmic-membrane").expect("static structure ID"),
         StructureKind::CytoplasmicMembrane,
         1,
-        StructureComposition::Present(membrane_entries),
+        membrane_composition,
         StructuralIntegrity::Intact,
         StructuralFunction::Functional,
     )?
@@ -131,12 +156,11 @@ fn build_m1_founder_structures_inner(
         StructuralFunction::Functional,
     )?])?;
 
-    let pg_entries = peptidoglycan_material_entries()?;
-    let pg = StructureState::new(
+    let mut pg = StructureState::new(
         StructureId::new("structure:peptidoglycan-sacculus").expect("static structure ID"),
         StructureKind::PeptidoglycanSacculus,
         1,
-        StructureComposition::Present(pg_entries.clone()),
+        pg_composition,
         StructuralIntegrity::Intact,
         StructuralFunction::Functional,
     )?
@@ -145,16 +169,16 @@ fn build_m1_founder_structures_inner(
         "surface:whole",
         StructuralIntegrity::Intact,
         StructuralFunction::Functional,
-    )?])?
-    .with_regional_material_allocations(vec![
-        StructureRegionMaterialAllocation::new("surface:whole", pg_entries)?,
-    ])?;
+    )?])?;
+    if let Some(allocations) = pg_regional_allocations {
+        pg = pg.with_regional_material_allocations(allocations)?;
+    }
 
     let mreb = StructureState::new(
         StructureId::new("structure:mreb-cortical-assembly").expect("static structure ID"),
         StructureKind::InternalAssembly,
         1,
-        mreb_assembly_composition(),
+        mreb_composition,
         StructuralIntegrity::Intact,
         StructuralFunction::Functional,
     )?
@@ -187,43 +211,6 @@ pub fn m1_founder_body_geometry(
     )?)
 }
 
-/// Provisional whole-cell E. coli UndP/UndPP carrier estimate used as a
-/// reference extrapolation for the synthetic founder; applicability remains open. The T0 initialization convention starts the complete
-/// carrier pool in the available state; engaged and recycling states begin at
-/// zero because no PG synthesis transaction is active at the initial tick.
-/// The coarse-grained identity does not distinguish phosphorylation state.
-pub fn m1_founder_pg_carrier_pool(
-) -> Result<PeptidoglycanCarrierContents, M1FounderBaselineBuildError> {
-    Ok(PeptidoglycanCarrierContents::Present(PeptidoglycanCarrierPool::new(
-        MaterialDefinitionId::new(M1_FOUNDER_PG_CARRIER_ID).expect("static material ID"),
-        1,
-        MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_COUNT),
-        MaterialQuantity::Count(0),
-        MaterialQuantity::Count(0),
-    )?))
-}
-
-/// Three finite membrane lipid-family allocations. Counts represent
-/// coarse-grained lipid molecule-equivalents, not exact acyl-chain species.
-pub fn membrane_material_entries(
-) -> Result<Vec<MaterialInventoryEntry>, MaterialDefinitionError> {
-    Ok(vec![
-        count_entry(M1_FOUNDER_MEMBRANE_PE_ID, M1_FOUNDER_MEMBRANE_PE_LIPID_COUNT)?,
-        count_entry(M1_FOUNDER_MEMBRANE_PG_ID, M1_FOUNDER_MEMBRANE_PG_LIPID_COUNT)?,
-        count_entry(M1_FOUNDER_MEMBRANE_CL_ID, M1_FOUNDER_MEMBRANE_CL_LIPID_COUNT)?,
-    ])
-}
-
-/// Finite geometry-scaled sacculus amount in repeat-unit equivalents. It does
-/// not resolve crosslinks, stem variants or glycan strand organization.
-pub fn peptidoglycan_material_entries(
-) -> Result<Vec<MaterialInventoryEntry>, MaterialDefinitionError> {
-    Ok(vec![count_entry(
-        M1_FOUNDER_PG_REPEAT_UNIT_ID,
-        M1_FOUNDER_PG_REPEAT_UNIT_COUNT,
-    )?])
-}
-
 /// The approved MReB-like architecture has no evidenced scaffold quantity or
 /// metric organization yet. The ~17,000 molecule reference is total cellular
 /// abundance, not scaffold stock. Composition-dependent operations and founder
@@ -236,72 +223,57 @@ pub fn mreb_assembly_composition() -> StructureComposition {
 mod tests {
     use super::*;
 
-    #[test]
-    fn founder_structure_builder_uses_the_finite_baseline_and_exact_pg_partition() {
-        use crate::{
-            identity::ProfileId,
-            organism::{
-                AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
-                InternalResourceType, OrganismResourceState, ResourcePoolContents,
-                ResourcePoolState, StructureArchitecture,
-            },
-            quantity::AmountOfSubstanceMol,
-        };
+    fn test_material(id: &str) -> crate::material::MaterialInventoryEntry {
+        crate::material::MaterialInventoryEntry::new(
+            crate::identity::MaterialDefinitionId::new(id).unwrap(),
+            1,
+            crate::quantity::MaterialQuantity::Count(1),
+        ).unwrap()
+    }
 
+    fn test_carrier() -> PeptidoglycanCarrierContents {
+        PeptidoglycanCarrierContents::Present(crate::organism::PeptidoglycanCarrierPool::new(
+            crate::identity::MaterialDefinitionId::new(M1_FOUNDER_PG_CARRIER_ID).unwrap(),
+            1,
+            crate::quantity::MaterialQuantity::Count(1),
+            crate::quantity::MaterialQuantity::Count(0),
+            crate::quantity::MaterialQuantity::Count(0),
+        ).unwrap())
+    }
+
+    fn empty_material_state() -> OrganismMaterialState {
+        use crate::organism::{
+            AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+            InternalResourceType, OrganismResourceState, ResourcePoolContents, ResourcePoolState,
+        };
         let pools = InternalResourceType::ALL.into_iter()
-            .map(|kind| ResourcePoolState::new(
-                kind, ResourcePoolContents::ExplicitlyAbsent,
-            ).unwrap())
+            .map(|kind| ResourcePoolState::new(kind, ResourcePoolContents::ExplicitlyAbsent).unwrap())
             .collect();
         let resources = OrganismResourceState::new(
-            pools,
-            AtpReserve::new(AmountOfSubstanceMol::new(0.0).unwrap()),
+            pools, AtpReserve::new(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
         ).unwrap();
-        let materials = OrganismMaterialState::new(
+        OrganismMaterialState::new(
             resources,
             AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
-        ).unwrap();
+        ).unwrap()
+    }
 
-        let carrier = m1_founder_pg_carrier_pool().unwrap();
-        let PeptidoglycanCarrierContents::Present(carrier_pool) = &carrier else {
-            panic!("T0 carrier baseline is present");
-        };
-        assert_eq!(carrier_pool.available(), MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_COUNT));
-        assert_eq!(carrier_pool.engaged(), MaterialQuantity::Count(0));
-        assert_eq!(carrier_pool.recovery_recycling(), MaterialQuantity::Count(0));
-        assert!(matches!(
-            build_m1_founder_structures_with_pg_carrier(
-                &materials, PeptidoglycanCarrierContents::Unresolved,
-            ),
-            Err(M1FounderBaselineBuildError::PgCarrierUnresolved),
-        ));
-        let strict_structures = build_m1_founder_structures_with_pg_carrier(
-            &materials, carrier,
-        ).unwrap();
-        assert!(matches!(
-            strict_structures.pg_carrier(),
-            PeptidoglycanCarrierContents::Present(pool)
-                if pool.total().unwrap() == MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_COUNT)
-        ));
-        let OrganismStructureContents::Present(strict_records) = strict_structures.structures() else {
-            panic!("strict T0 structure records are present");
-        };
-        assert!(matches!(strict_records[2].composition(), StructureComposition::Unresolved));
-        assert!(!strict_structures.is_locally_resolved());
-
+    #[test]
+    fn provisional_builder_preserves_architecture_without_inventing_structural_stocks() {
+        use crate::{identity::ProfileId, organism::StructureArchitecture};
+        let materials = empty_material_state();
         let structures = build_m1_founder_structures(&materials).unwrap();
-        let OrganismStructureContents::Present(structures) = structures.structures() else {
-            panic!("baseline structures are explicitly present");
+        assert!(matches!(structures.pg_carrier(), PeptidoglycanCarrierContents::Unresolved));
+        let OrganismStructureContents::Present(records) = structures.structures() else {
+            panic!("the architecture-only structure set is present");
         };
-        assert_eq!(structures.len(), 3);
-        assert_eq!(structures[0].architecture(), Some(StructureArchitecture::CytoplasmicMembraneBilayer));
-        assert_eq!(structures[1].architecture(), Some(StructureArchitecture::PeptidoglycanSacculusShell));
-        assert_eq!(structures[2].architecture(), Some(StructureArchitecture::MreBLikeCorticalFilamentNetwork));
-        assert_eq!(structures[1].regional_material_allocations().unwrap().len(), 1);
-        assert_eq!(
-            structures[1].regional_material_allocations().unwrap()[0].materials()[0].quantity(),
-            MaterialQuantity::Count(M1_FOUNDER_PG_REPEAT_UNIT_COUNT),
-        );
+        assert_eq!(records.len(), 3);
+        assert_eq!(records[0].architecture(), Some(StructureArchitecture::CytoplasmicMembraneBilayer));
+        assert_eq!(records[1].architecture(), Some(StructureArchitecture::PeptidoglycanSacculusShell));
+        assert_eq!(records[2].architecture(), Some(StructureArchitecture::MreBLikeCorticalFilamentNetwork));
+        assert!(records.iter().all(|record| matches!(record.composition(), StructureComposition::Unresolved)));
+        assert!(records[1].regional_material_allocations().is_none());
+        assert!(!structures.is_locally_resolved());
 
         let geometry = m1_founder_body_geometry(
             ProfileId::new("profile:m1-founder-baseline").unwrap(), 1,
@@ -309,39 +281,58 @@ mod tests {
         assert_eq!(geometry.status(), GeometryStatus::Approved);
         assert_eq!(geometry.surface_regions().len(), 1);
         assert!((geometry.volume_cubic_metres() - M1_FOUNDER_VOLUME_CUBIC_METRES).abs() < 1.0e-30);
+    }
+
+    #[test]
+    fn strict_builder_rejects_unresolved_composition_even_with_a_positive_carrier_fixture() {
+        let materials = empty_material_state();
+        let inputs = M1FounderStructureT0Inputs {
+            membrane_composition: StructureComposition::Unresolved,
+            peptidoglycan_composition: StructureComposition::Unresolved,
+            pg_regional_material_allocations: Vec::new(),
+            mreb_composition: StructureComposition::Unresolved,
+            pg_carrier: test_carrier(),
+        };
         assert!(matches!(
-            structures[1].composition(),
-            StructureComposition::Present(entries)
-                if entries[0].quantity() == MaterialQuantity::Count(M1_FOUNDER_PG_REPEAT_UNIT_COUNT)
+            build_m1_founder_structures_with_t0_inputs(&materials, inputs),
+            Err(M1FounderBaselineBuildError::StructureCompositionUnresolved(StructureKind::CytoplasmicMembrane)),
         ));
     }
 
     #[test]
-    fn structural_baseline_has_finite_nonduplicated_material_owners() {
-        let membrane = membrane_material_entries().unwrap();
-        assert_eq!(membrane.len(), 3);
-        assert_eq!(
-            membrane.iter().map(|entry| match entry.quantity() {
-                MaterialQuantity::Count(value) => value,
-                _ => panic!("membrane baseline uses molecule-equivalent counts"),
-            }).sum::<u64>(),
-            16_755_160,
-        );
-        assert_eq!(
-            peptidoglycan_material_entries().unwrap()[0].quantity(),
-            MaterialQuantity::Count(2_010_619),
-        );
-        assert!(matches!(mreb_assembly_composition(), StructureComposition::Unresolved));
-        let all = membrane.into_iter()
-            .chain(peptidoglycan_material_entries().unwrap())
-            .collect::<Vec<_>>();
-        assert_eq!(all.len(), 4);
-        assert!(!all.iter().any(|entry| entry.material_id().as_str() == M1_FOUNDER_MREB_ID));
-        for (index, entry) in all.iter().enumerate() {
-            assert!(!all[..index].iter().any(|prior|
-                prior.material_id() == entry.material_id()
-                    && prior.material_version() == entry.material_version()
-            ));
-        }
+    fn strict_builder_requires_complete_positive_pg_region_partition() {
+        let materials = empty_material_state();
+        let inputs = M1FounderStructureT0Inputs {
+            membrane_composition: StructureComposition::Present(vec![test_material("material:test-membrane")]),
+            peptidoglycan_composition: StructureComposition::Present(vec![test_material("material:test-pg")]),
+            pg_regional_material_allocations: Vec::new(),
+            mreb_composition: StructureComposition::Present(vec![test_material("material:test-mreb")]),
+            pg_carrier: test_carrier(),
+        };
+        assert!(matches!(
+            build_m1_founder_structures_with_t0_inputs(&materials, inputs),
+            Err(M1FounderBaselineBuildError::PgRegionalAllocationsUnresolved),
+        ));
+    }
+
+    #[test]
+    fn strict_builder_accepts_explicit_composition_and_conservative_pg_partition() {
+        let materials = empty_material_state();
+        let pg = test_material("material:test-pg");
+        let inputs = M1FounderStructureT0Inputs {
+            membrane_composition: StructureComposition::Present(vec![test_material("material:test-membrane")]),
+            peptidoglycan_composition: StructureComposition::Present(vec![pg.clone()]),
+            pg_regional_material_allocations: vec![StructureRegionMaterialAllocation::new(
+                "surface:whole", vec![pg],
+            ).unwrap()],
+            mreb_composition: StructureComposition::Present(vec![test_material("material:test-mreb")]),
+            pg_carrier: test_carrier(),
+        };
+        let structures = build_m1_founder_structures_with_t0_inputs(&materials, inputs).unwrap();
+        assert!(structures.is_locally_resolved());
+        let OrganismStructureContents::Present(records) = structures.structures() else {
+            panic!("strict structure set is present");
+        };
+        assert_eq!(records[1].regional_material_allocations().unwrap().len(), 1);
     }
 }

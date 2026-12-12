@@ -171,3 +171,22 @@ Repository records cite the canonical board card IDs and prior board read-backs,
 6. Retry live-board read and crosswalk synchronization before declaring the documentation/board/checklist fully reconciled.
 
 No source-code changes, biological parameter changes, checklist completion changes or board edits were made by this audit.
+
+
+## 2026-12-12 implementation follow-through — structural inventory fail-closed correction
+
+The code-level structural inventory conflicts identified above are being corrected in two focused changes. PR #120 removes the unsupported 8,000-molecule MReB scaffold inventory and retains unresolved scaffold composition. The follow-on structural inventory correction removes the 75/20/5 membrane allocations, the geometry-scaled 2,010,619 PG repeat-unit allocation and the 150,000-equivalent PG carrier default. The architecture-only builder now preserves the approved membrane, PG and MReB structures with unresolved compositions and an unresolved carrier; the strict builder requires explicit positive profile-owned compositions, an exact PG regional partition and a positive carrier pool. These are implementation corrections, not new biological quantity decisions. CI is pending, and M1 remains NOT DEMONSTRATED.
+
+
+## 2026-12-12 trait-specific reference evidence follow-up
+
+A separate literature pass identifies *Lactiplantibacillus plantarum* as a potentially better structural comparator than *Lactococcus lactis* for the approved mDAP/rod-shaped envelope traits, while *L. lactis* remains useful for the homolactic and FASII metabolic evidence. This is a trait-specific evidence recommendation only; no species is selected as the synthetic founder and no lipid ratio, PG thickness/quantity, carrier quantity or MReB scaffold parameter is approved. See `M1-TRAIT-SPECIFIC-STRUCTURAL-REFERENCE-EVIDENCE-AUDIT-2026-12-12.md`.
+
+
+## 2026-12-12 cross-artifact correction — superseded PG demand
+
+The trait-specific reference review found that the older BCC6 founder-demand matrix, BCC44 route-interface crosswalk and BCC4 source-to-function comparison still listed L-Lys³ plus an L-Asp→D-Asp/AslA bridge as first-profile PG demand. That conflicts with the later, user-approved BCC145 mDAP-at-MurE decision and the BCC182 succinylase-route identity closure. AUD-126 already labels the old chemotype record superseded; BCC182 explicitly states that D-Asp is not mDAP and the old bridge is superseded.
+
+The three historical documents have now been annotated and their live PG rows corrected. The first M1 profile selects mDAP at MurE, with the DapD→DapC→DapE→DapF succinylase route defined at the identity/balance level. It does not select a D-Asp bridge, L-Lys stem position, D-Lac terminal residue, mDAP amidation, O-acetylation or crosslink architecture. Exact full PG chemistry and finite source/assembly execution remain open. This correction changes documentation alignment only; it does not add material quantities or biological routes.
+
+The structural evidence review also found no direct *L. plantarum* failure-stress measurement for the selected M1 PG configuration, no M1-compatible membrane areal-mass measurement, and no direct *L. plantarum* total carrier pool. These remain unresolved rather than being filled with comparator values. The approximately 100,000 free Und-P literature figure is not a substitute for a total UndP/UndPP carrier allocation.

@@ -2,7 +2,10 @@
 
 **Date:** 2026-12-05  
 **Status:** Existing approved source, target and transaction boundaries reconciled into one founder-demand crosswalk. No new source, chemistry, quantity, route or capability is approved.  
-**Authority:** BCC14–BCC20, BCC25, BCC30–BCC43; D1–D10 initial-profile contracts; AUD-089, AUD-095/AUD-096, AUD-112, AUD-117–121, AUD-129/AUD-131.
+**Authority:** BCC14–BCC20, BCC25, BCC30–BCC43, BCC145, BCC182; D1–D10 initial-profile contracts; AUD-089, AUD-095/AUD-096, AUD-112, AUD-117–121, AUD-126, AUD-129/AUD-131.
+
+> **PG chemotype supersession — 2026-12-12:** The PG stem/bridge demand statements in this document predate BCC145 and are not valid for the first M1 profile. BCC145 selects mDAP at MurE; BCC182 selects the succinylase mDAP route at the identity/balance level. The older L-Lys³ plus D-Asp bridge/AslA demand is superseded (see AUD-126 and BCC182). D-Asp is not mDAP. No D-Asp bridge, L-Lys stem position, D-Lac terminal residue, mDAP amidation, O-acetylation or specific crosslink architecture is selected by BCC145. The exact remaining stem/terminal chemistry and crosslink configuration must be closed separately.
+
 
 ## 1. Purpose
 
@@ -25,7 +28,7 @@ Make the remaining founder material gaps explicit by tracing each required targe
 |---|---|---|---|
 | Energy substrate / R6 | Finite glucose or configured fermentable substrate; D1 transfer and D2 homolactic baseline | D1 → R6; D2 consumes its declared inputs and credits ATP/lactate effects | Local loading, route co-inputs/capacity, complete energy effects and shared carbon allocation |
 | R3 functional machinery | Nine aggregate functional obligations; aggregate amino-acid composition vector; 20 L-proteinogenic identities are a reference envelope, not a 20-source prescription | D4 whole-source acquisition; compatible direct D6 target input or explicit D5 conversion; D6 product; D7 incorporation | Select aggregate target composition and enabled internal biosynthesis; derive external subset; source-specific D4 acceptance and D6 compatibility; constituent/ATP balance |
-| PG/support layer | R8 structural material plus separate precursor obligations: L-Ala, γ-D-Glu, L-Lys, D-Ala-D-Ala, D-Asp bridge precursor | D4 direct source where compatible; otherwise explicit conversion/ligation; D6 where it synthesizes functional precursor; D7 assembly; existing PG carrier lifecycle | D/L-specific source or conversion realizers; D-Ala-D-Ala formation; D-Asp bridge ligation and energy effects; selected aggregate PG composition and capacity |
+| PG/support layer | R8 structural material plus BCC145 mDAP-at-MurE precursor requirement; remaining stem/terminal/crosslink chemistry open | D4/D5/D6 route to mDAP and other selected precursors; D7 aggregate PG assembly; existing PG carrier lifecycle | DapD–DapF succinylase route identities/balances per BCC182; finite upstream source, MurE/MurF context, exact terminal/stem chemistry, crosslink architecture and energy remain open |
 | Membrane / R4–R5 | Lipid precursor and functional lipid categories; selected phospholipid configuration creates P demand | D4 compatible source; D5 only if required; D6 target-specific lipid synthesis; D7 incorporation/renewal | Approved lipid composition/precursor vector, source compatibility, co-inputs, yields and ATP effects |
 | Information / R9–R10 | R9 information-material precursors and R10 heritable physical carrier are distinct; opaque information integrity is separate from material | Explicit source/processing/synthesis route into R9/R10; information copying/maintenance under existing D9 contract | R9/R10 material composition, source route, carrier renewal/copying inputs and energy balance |
 | Homeostasis / ion pools | Water, ions and pH/osmotic regulation support living condition and function | Local boundary exchange and explicitly configured transport/maintenance operations | Specific ion/material demand and transport route compatibility; no invented universal concentration thresholds |
@@ -51,10 +54,10 @@ Make the remaining founder material gaps explicit by tracing each required targe
 - P is not a universal ordinary-protein constituent; selected phospholipid, R9 and ATP demands remain distinct consumers of the shared P source.
 
 ### PG stereochemistry
-- L-Ala/L-Lys may overlap with R3 source identities; their physical amounts are shared and allocated once.
-- L-form availability does not satisfy γ-D-Glu, D-Ala, D-Ala-D-Ala or D-Asp requirements.
+- L-Ala may overlap with R3 source identities; its physical amount is shared and allocated once. L-Lys is not a selected MurE diamino-acid substitute or an approved mDAP-profile bridge demand.
+- L-form availability does not satisfy γ-D-Glu, D-Ala or D-Ala-D-Ala requirements; exact D-form conversion/source routes remain profile-owned. D-Asp is not mDAP and no D-Asp bridge is selected.
 - Direct compatible D-form sources or explicit conversion/ligation realizers are required. Generic D5 N/P/S processing does not provide racemization or peptide ligation.
-- D-Asp bridge ligation is distinct and energy-coupled; amidation is not a baseline requirement.
+- The earlier D-Asp bridge/AslA requirement is superseded for the first profile by BCC145/AUD-126. Amidation and other PG modifications remain unresolved and are not imported from a comparator organism.
 
 ## 5. What can be concluded now
 
@@ -87,3 +90,8 @@ This reconciliation does not choose the 20-source external recipe, N/P/S assimil
 ### BCC94 source accounting applicability — 2026-12-07
 
 The approved source directions do not yet constitute exact material-definition or route instances. BCC93's heterogeneous mass-fraction accounting applies only to fully characterized physical mixtures; it does not provide elemental reaction balancing or mass↔mole conversion for chemically defined source materials. Founder target-demand selection and exact pinned source definitions/forms remain prerequisites to route-specific D5 work. See BCC94.
+
+
+## 2026-12-12 PG chemotype supersession note
+
+This reconciliation's first PG row and PG stereochemistry bullets now follow BCC145 and BCC182. Any earlier L-Lys³/D-Asp bridge/AslA language in historical crosswalks is superseded for the first M1 profile. The first profile selects mDAP at MurE; it does not yet select the full stem, terminal residue, bridge, amidation, acetylation, crosslink or wall-material quantity.

@@ -35,13 +35,13 @@ For a declared PG maintenance/renewal target (q_{PG}\) and chemotype-specific co
 
 `D^{PG}_i = q_{PG} \times \nu_i`
 
-Bridge demand remains separately dependent on a declared bridge descriptor (b\) and denominator:
+Bridge demand is conditional on a profile that explicitly selects a bridge architecture. BCC145 does not select a D-Asp bridge for the first M1 profile; its current mDAP-at-MurE demand remains symbolic, with the mDAP coefficient unresolved. The older D-Asp expression is retained only for alternative profiles that explicitly select that bridge.
 
-`D^{PG}_{D-Asp} = q_{PG} \times \nu_{bridge}(b)`
+``
 
 The target basis must say whether it is repair, partial renewal or full replacement. It is not silently equated with sacculus mass, surface area, repeat count or cross-link count.
 
-The precursor identities remain distinct: L-Ala, γ-D-Glu (or a separately approved compatible alternative), L-Lys, D-Ala-D-Ala and D-Asp bridge precursor. D-form generation, D-Ala-D-Ala ligation and ATP-dependent D-Asp bridge ligation are separate route effects. L-form inventory does not satisfy D-form demand.
+The first-profile precursor identities include L-Ala, γ-D-Glu, mDAP and a candidate D-Ala-D-Ala terminal precursor; exact full stem/terminal chemistry remains open. BCC182 defines the DapD–DapF mDAP route identities/balances. D-Asp is a separate D5 product, not mDAP or a selected first-profile bridge. Any L-Lys/D-Asp bridge route is conditional on a separately selected alternative profile.
 
 ### 2.3 Membrane demand
 

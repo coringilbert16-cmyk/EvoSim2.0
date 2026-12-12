@@ -1,12 +1,12 @@
 # M1 Founder T0 Structural Baseline (provisional)
 
-Status: provisional structural baseline. Capsule geometry and the PG repeat-unit estimate are explicit model inputs; membrane-family quantities remain provisional reference allocations; MReB-like architecture is declared but its scaffold composition is unresolved. This document does not establish a publishable or M1-ready founder.
+Status: architecture and geometry are retained; positive T0 membrane, PG and MReB material quantities and the PG carrier amount remain unresolved. No production founder material inventory is approved by this baseline.
 
 ## Scope
 
-This baseline applies to the already selected capsule geometry: total length 2.0 µm, diameter 0.8 µm. The environmental model is 20 °C, pH 7.2 and freshwater-like. The founder is a synthetic monoderm, lactic-acid-bacterium-like heterotroph, not a reconstruction of *E. coli* K-12. Evidence from other organisms is admitted only for narrowly scoped traits with explicit provenance and applicability limits; it does not select the whole organism.
+This baseline applies to the selected synthetic monoderm, lactic-acid-bacterium-like heterotroph and its capsule reference geometry: total length 2.0 µm, diameter 0.8 µm. The environmental reference is 20 °C, pH 7.2 and freshwater-like. The founder is not a reconstruction of *E. coli* K-12. Evidence from other organisms is admitted only for narrowly scoped traits with explicit provenance and applicability limits; it does not select the whole organism.
 
-The baseline is deliberately coarse-grained. Membrane lipid-family counts are not exact molecular-species counts. PG repeat-unit equivalents do not resolve glycan strand lengths, peptide crosslink topology, stem variants or carrier lifecycle. MreB molecule count does not establish polymerized fraction, filament geometry or mechanical resistance.
+The structural architecture is deliberately coarse-grained. Geometry and architecture declarations do not, by themselves, establish material quantity, composition, thickness, filament organization, mechanical resistance or repair demand.
 
 ## Geometry-derived quantities
 
@@ -15,56 +15,43 @@ For a capsule with total length L = 2.0 µm and diameter d = 0.8 µm, radius r =
 - Surface area: A = π d (L-d) + 4πr² = 5.02655 µm².
 - Volume: V = πr²(L-d) + (4/3)πr³ = 0.87127 µm³.
 
-These are analytic geometry values, not measured cell dimensions.
+These are analytic geometry values, not measured cell dimensions. The area is a reference geometry input; it does not determine membrane dry mass, PG amount, wall thickness or a damage deficit.
 
 ## Cytoplasmic membrane
 
-### Packing and count
+The approved coarse architecture is one cytoplasmic-membrane bilayer. Its positive material composition remains unresolved.
 
-Use 0.60 nm² per phospholipid as the nominal area per lipid, with 0.50–0.70 nm² as the sensitivity interval. Both bilayer leaflets are counted:
+### Candidate geometry estimate — not a T0 allocation
 
-N_lipid = 2 × A / a_lipid.
+Using both bilayer leaflets and an illustrative phospholipid footprint interval of 0.5–0.7 nm² gives a geometry-scaled candidate range of approximately 14.4–20.1 million lipid molecules. The midpoint calculation using 0.6 nm² is approximately 16.8 million molecules.
 
-Nominal: 16,755,160 lipid molecules (2.782 × 10^-17 mol).
-Sensitivity interval: 14,361,566–20,106,192 molecules (2.385–3.338 × 10^-17 mol).
+This is a candidate estimate only. BCC98 and the board's Step 7.11B.3N explicitly leave effective membrane dry areal mass (σ_m), membrane composition and material coefficients unresolved. The geometry-derived area is not a material coefficient, and the candidate molecule count is not an approved founder inventory.
 
-The nominal count is the model's initial T0 value. It is not a claim that every membrane lipid occupies exactly 0.60 nm².
+### Lipid-family composition
 
-### Headgroup-family composition
+PE/PG/cardiolipin ratios drawn from *E. coli* literature are comparator data, not the synthetic founder's approved membrane composition. BCC7's lactic-acid-bacterium-like research also notes that available comparative data do not support an exact universal ratio. No 75/20/5 ratio, alternative ratio, acyl-chain species or exact molecular mass is selected for M1.
 
-Use the common actively growing E. coli reference ratio:
-- phosphatidylethanolamine (PE): 75% = 12,566,370 molecule-equivalents
-- phosphatidylglycerol (PG): 20% = 3,351,032 molecule-equivalents
-- cardiolipin (CL): 5% = 837,758 molecule-equivalents
+The catalog's coarse PE, PG and cardiolipin identifiers remain identity tokens only. Catalog membership does not create founder stock.
 
-Rounded counts sum to 16,755,160.
-
-These percentages are a defensible E. coli reference composition, not a measured ratio for the proposed freshwater founder at 20 °C. They describe lipid headgroup families. Acyl-chain molecular species are not resolved in this baseline.
-
-Temperature matters: E. coli changes its fatty-acid composition with growth temperature. A published 20 °C dataset reports a substantially higher unsaturated-fatty-acid fraction than at 37 °C. That evidence supports not hard-coding a 37 °C acyl-chain profile into this 20 °C environment, but it does not provide a complete K-12 phospholipid molecular-species distribution for our exact conditions. Therefore no exact PE/PG/CL acyl species or exact molecular masses are asserted here.
-
-### Coarse-grained inventory contract
-
-The material IDs `material:cg-phosphatidylethanolamine`, `material:cg-phosphatidylglycerol`, and `material:cg-cardiolipin` represent one lipid-molecule-equivalent of the named headgroup family. Their `Count` inventory basis means molecule-equivalents in this model; it must not be interpreted as a chemically pure molecular species. The contract is explicit so the renderer and accounting system can show finite membrane composition without pretending that acyl-chain identity is known.
+**Implementation state:** the membrane structure retains its bilayer architecture and surface region, but its material composition is `StructureComposition::Unresolved`. No positive PE/PG/CL inventory is seeded.
 
 ## Peptidoglycan sacculus
 
-Wientjes, Woldringh and Nanninga measured approximately 3.5 × 10^6 DAP molecules per E. coli sacculus and an average surface area of about 2.5 nm² per disaccharide unit, consistent with a basically monolayered sacculus.
+The approved first-profile chemotype is mDAP-containing peptidoglycan (BCC145). The first-profile succinylase mDAP supply route is selected (BCC170), but its finite precursor dependencies and complete executable route remain open.
 
-Scale that measured areal density to the selected capsule:
+The sacculus architecture is retained, but its positive material quantity is unresolved:
+- no approved PG repeat-unit count;
+- no approved PG mass, wall thickness or areal density;
+- no approved cross-link/bridge occupancy or complete muropeptide distribution;
+- no inferred repair demand from capsule area, patch count, generic wall thickness or a guessed repeat-unit count.
 
-N_PG = A / 2.5 nm² = 2,010,619 disaccharide-peptide repeat-unit equivalents
-      = 3.338 × 10^-18 mol of repeat-unit equivalents.
+Wientjes, Woldringh and Nanninga provide useful *E. coli* evidence about sacculus areal density, but BCC203 explicitly does not authorize applying that density to calculate the M1 founder's repeat-unit count or a damage deficit. The measurement remains comparative evidence, not an M1 material coefficient.
 
-Use 2,010,619 as the nominal PG structural count. This is a geometry-scaled estimate. The cited reference's measured sacculus value is 3.5 million DAP-bearing units; the smaller founder geometry explains why the scaled count is lower.
-
-The model material ID `material:cg-peptidoglycan-repeat-unit` represents one disaccharide-peptide repeat-unit equivalent, not a complete chemically resolved muropeptide. Crosslink fraction, peptide-stem variants, glycan strand distribution, wall thickness and carrier allocation remain unresolved. The estimate is suitable for a finite first-pass wall inventory, not yet for deriving a validated failure strength.
-
-Independent literature reports about 2.7–3.5 million GlcNAc-MurNAc-pentapeptide monomers per E. coli cell and a roughly 2.5 nm peptidoglycan layer; other growth-condition measurements report 2.4–5.6 million units per cell. Those values corroborate the order of magnitude, but are not substituted directly for this geometry-scaled estimate.
+**Implementation state:** the PG structure retains its sacculus-shell architecture and surface-condition region, but its material composition is `StructureComposition::Unresolved`. No positive PG inventory or regional material allocation is seeded. Regional allocations can be created only after a positive parent composition and an evidence-supported partition are supplied; the existing exact-sum validation remains authoritative.
 
 ## MReB-like cortical architecture
 
-The coarse architecture is an approved, discontinuous, membrane-proximal MReB-like cortical filament/patch network. This is a structural-family declaration, not a resolved material inventory or a claim of a continuous load-bearing shell.
+The coarse architecture is an approved, discontinuous, membrane-proximal MReB-like cortical filament/patch network. This is a structural-family declaration, not a resolved material inventory or a continuous load-bearing shell.
 
 ### Profile-scoped reference identity and total pool
 
@@ -80,68 +67,56 @@ BCC206 selects approximately 17,000 total cellular MreB molecules per cell as a 
 
 The scaffold-incorporated fraction remains unresolved. The non-scaffold fraction is consequently unresolved as well. BCC207 also leaves metric filament organization unresolved: no founder filament count, segment locations, lengths, pitch, cross-section, spacing, coverage or load share has been selected.
 
-Therefore:
-- retain the MReB-like architecture declaration;
-- represent its structure composition as `StructureComposition::Unresolved`;
-- do not create a positive scaffold material entry or regional material allocation;
-- do not infer scaffold mass, geometry, section modulus, resistance or mechanical load share;
-- block any composition-dependent operation and founder structural-readiness gate until the required quantities and geometry are supported by evidence.
-
-The material catalog's MReB definition remains an identity reference only. Catalog membership does not create cellular inventory.
+**Implementation state:** retain the MReB-like architecture with `StructureComposition::Unresolved`. Do not create positive scaffold material, geometry, section modulus, resistance or mechanical load share.
 
 ## Reusable peptidoglycan carrier pool
 
-The carrier is undecaprenyl phosphate/pyrophosphate (UndP/UndPP), the C55 lipid carrier used to assemble and move peptidoglycan precursors across the cytoplasmic membrane. Literature reviews report an approximate pool of 1.5 × 10^5 UndP(P) carrier molecules per *E. coli* cell. Independent quantitative HPLC measurements report approximately 75 nmol/g dry weight UndP and 270 nmol/g dry weight UndPP during exponential growth.
+Undecaprenyl phosphate/pyrophosphate (UndP/UndPP) is the relevant C55 carrier family for PG precursor transport and assembly. A whole-cell *E. coli* estimate of approximately 150,000 carrier molecules is comparative evidence only. It is not an approved numerical T0 quantity for the synthetic founder.
 
-Use 150,000 carrier molecule-equivalents as the provisional T0 pool. This is a whole-cell *E. coli* estimate, not a direct measurement at our exact growth conditions. The coarse-grained catalog token `material:cg-undecaprenyl-carrier` deliberately combines phosphorylation states and is not a chemically exact molecular species.
+The M1 structural/readiness contract requires a positive carrier pool before a publishable founder can be initialized, but BCC98 leaves its quantitative amount unresolved. The coarse-grained catalog token `material:cg-undecaprenyl-carrier` is an identity candidate, not an inventory.
 
-T0 state allocation: 150,000 available, 0 engaged, 0 recovery/recycling. This is an initialization convention: no PG synthesis transaction is in flight at tick zero. It does not claim that a living exponentially growing cell has no carrier engaged in precursors. The pool is finite and is owned once by the PG-carrier subsystem, not duplicated in acquired stocks or resource pools.
+**Implementation state:** `PeptidoglycanCarrierContents::Unresolved`. The initializer must receive an explicit, evidence-backed carrier state; it must not manufacture a 150,000-equivalent pool or assume every carrier is available at tick zero.
 
-This pool closes the local positive-carrier requirement for founder construction, but not the entire PG lifecycle: precursor chemistry, carrier phosphorylation-state transitions, flipping, release, dephosphorylation and recycling machinery still need to be implemented and connected.
+## Initial structural state summary
 
-## Initial structural inventory summary
+| Owner | Architecture | T0 material composition | Status |
+|---|---|---|---|
+| Cytoplasmic membrane | Cytoplasmic membrane bilayer | Unresolved | No positive lipid inventory |
+| PG sacculus | Peptidoglycan sacculus shell | Unresolved | No positive repeat-unit inventory or regional allocation |
+| Internal assembly | MReB-like cortical filament network | Unresolved | No positive scaffold inventory or metric geometry |
+| PG carrier subsystem | Separate reusable carrier pool | Unresolved | Positive quantity required before strict initialization |
 
-| Owner | Material | T0 count | Basis |
-|---|---|---:|---|
-| Cytoplasmic membrane | coarse-grained PE | 12,566,370 | lipid molecule-equivalents |
-| Cytoplasmic membrane | coarse-grained PG | 3,351,032 | lipid molecule-equivalents |
-| Cytoplasmic membrane | coarse-grained CL | 837,758 | lipid molecule-equivalents |
-| PG sacculus | coarse-grained PG repeat unit | 2,010,619 | disaccharide-peptide repeat-unit equivalents |
-| PG carrier | coarse-grained UndP/UndPP carrier | 150,000 | carrier molecule-equivalents; all available at T0 by initialization convention |
-| Internal assembly | MReB-like cortical architecture | unresolved | no positive scaffold inventory or metric geometry admitted |
-
-The five positive material entries above are provisional/preassembled structural allocations, not abiotic environmental stock. They are separately owned and must not be duplicated in acquired-material or resource-pool inventories. The MReB-like architecture is declared separately with unresolved composition; it is not a sixth positive material inventory.
+The architecture-only builder preserves these approved structures and their surface-condition region without inventing positive material quantities. It is a provisional representation, not a publishable founder.
 
 ## Strict founder initializer contract
 
-The engine now exposes `initialize_m1_founder_t0` in `m1_founder_initializer.rs`. It assembles the approved geometry and finite structural owners with the existing organism aggregate. It does not create missing biological facts.
+The strict initializer consumes the existing organism/material/structure aggregates. It does not create missing biological facts.
 
 The caller must supply:
 - exact run, organism, profile and profile-version identifiers;
 - spatial placement;
 - a complete existing `OrganismMaterialState` with positive ATP reserve and positive finite acquired stock;
+- explicit `M1FounderStructureT0Inputs`: positive membrane composition, positive PG composition, an exact PG regional material partition, positive MReB scaffold composition, and a positive finite PG carrier pool;
 - intact heritable-information identity and carrier references;
 - execution-ready profile capability definitions, all required machinery realizers and exact capability instances;
 - a living biological condition;
 - complete founder material provenance.
 
-The initializer creates the baseline UndP/UndPP carrier pool from the provisional 150,000 molecule-equivalent estimate, starts it all in the available state at T0, and checks it against the exact pinned material catalog. It declares the MReB-like architecture with unresolved composition and does not create a scaffold inventory. It verifies the profile catalog revision, required M1 structure declarations, all 12 required M1 machinery classes and an exact execution-ready capability definition for each class, binds the genome to the exact profile version, attaches the approved capsule geometry, and runs the existing founder-profile validator.
+The strict structural builder rejects unresolved or non-positive structure compositions, missing PG regional allocations, and unresolved/absent/non-positive PG carrier stock. It does not substitute literature comparators or hidden defaults. The existing regional allocation constructor verifies that the regional sum exactly matches the parent PG composition.
 
-It refuses to initialize when ATP is zero, acquired stock is absent/non-positive, the genome is compromised, the condition is not Living, the carrier pool is unresolved/non-positive, catalog versions mismatch, required profile declarations are absent, provenance does not match actual owners, or profile validation fails.
+The initializer verifies exact profile and material catalog revisions, required M1 structure declarations, all 12 required M1 machinery classes and their execution-ready capability definitions, genome/profile binding, geometry and provenance. A successful local seed is still not an M1 demonstration: run-level world occupancy, bootstrap feasibility, biological operation execution, maintenance and renderer publication remain separate acceptance gates.
 
-This is a local seed-construction gate, not a declaration of M1 success. The existing run-level founder assessor still needs the actual run/world/occupancy and leaves scientific source-provenance/profile-compatibility and bootstrap-feasibility gates open pending their full validation. The initializer does not manufacture a genome sequence, capability definitions, transformation chemistry, environmental stocks, or missing material allocations.
+## Explicitly unresolved
 
-## Explicitly not solved by this baseline
-
-1. Exact acyl-chain molecular species and per-species PE/PG/CL distributions at 20 °C.
-2. Exact molecular formula/mass of each coarse-grained family token.
-3. PG peptide-stem composition, crosslink distribution, glycan strand lengths and wall thickness.
-4. MreB scaffold-incorporated fraction, non-scaffold remainder, filament number/length/pitch, segment locations, membrane attachment and RodZ/Rod-complex coupling.
+1. Effective membrane dry areal mass, lipid-family composition, PE/PG/CL ratio, exact acyl-chain species and membrane protein allocation.
+2. PG repeat-unit quantity, wall mass, thickness, areal density, bridge/cross-link occupancy and full muropeptide distribution.
+3. PG carrier quantity, phosphorylation-state split, engagement/recycling split and complete lifecycle route.
+4. MReB scaffold-incorporated fraction, non-scaffold remainder, filament count/length/locations, membrane attachment and mechanical contribution.
 5. Mechanical failure strengths, bending section moduli and load-sharing calibration.
-6. Full PG biosynthesis/turnover carrier identities and finite precursor stocks.
-7. Founder ATP, NADPH and other bootstrap resources. This document does not create those inventories.
+6. Full PG biosynthesis/turnover route, finite precursor stocks and machinery capacity.
+7. Founder ATP, NADPH and other bootstrap resources.
 
-The founder may be rendered with these explicitly estimated finite structural quantities, but it must not be declared biologically self-sustaining or M1-passing until the remaining resource, mechanical and repair gates are closed.
+The renderer may show the approved geometry and architecture declarations with explicit unresolved material status. It must not draw arbitrary wall thickness, membrane mass, scaffold segments or material quantities as if they were established. M1 remains NOT DEMONSTRATED.
 
 ## Sources
 
@@ -164,3 +139,8 @@ The former 8,000-molecule MReB cortical-assembly allocation is superseded and wa
 The code-level 8,000-molecule scaffold allocation is removed. The structural builder now retains the approved MReB-like architecture with `StructureComposition::Unresolved`; it does not seed 8,000 or 17,000 molecules, or any other positive scaffold quantity. The existing founder structural-readiness contract explicitly blocks an unresolved required internal-assembly composition, and regression coverage verifies that the resulting structure aggregate is not locally resolved.
 
 This correction does not resolve the membrane-family ratio, PG carrier applicability, or MReB filament geometry. It does not make the founder publishable or demonstrate M1.
+
+
+## 2026-12-12 implementation alignment
+
+The structural baseline code no longer seeds PE/PG/CL counts, a geometry-scaled PG repeat-unit count, an MReB scaffold count, or a fixed 150,000-equivalent PG carrier pool. The strict builder now requires caller-supplied positive structure compositions, a conservative PG regional partition and a positive finite carrier pool. The architecture-only builder preserves the three structures with unresolved compositions. These changes align the implementation with BCC98, BCC203, BCC206–207 and the 7.11B.3N board decision; they do not select new biological quantities.
