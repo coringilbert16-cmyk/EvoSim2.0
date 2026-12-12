@@ -140,3 +140,13 @@ Wang et al. (2010) measured a mean approximately 30% decrease in *E. coli* W3110
 - Lactobacillus whole-cell surface elasticity comparison: https://pmc.ncbi.nlm.nih.gov/articles/PMC1303707/
 - *E. coli* MreB-dependent flexural rigidity measurement: https://pmc.ncbi.nlm.nih.gov/articles/PMC2889055/
 - 2025 Und-P free-pool review: https://journals.asm.org/doi/full/10.1128/jb.00451-25
+
+
+## 2026-12-12 source-quality correction — PG thickness paper
+
+A closer read of the 2021 TEM thickness paper reveals two additional transfer limitations that were not explicit in the first summary:
+
+1. The Results section identifies the organism as *L. plantarum* JCM1142ᵀ, but the Materials and Methods section identifies the cultured strain as JCM1149ᵀ. The paper therefore contains an internal strain-identifier inconsistency.
+2. The cells were statically cultured in MRS at 30 °C. For TEM, they were fixed with glutaraldehyde/osmium, dehydrated through an ethanol series, and embedded in resin before the PG layer was measured. The 17 nm and 45 nm values are therefore prepared-section TEM measurements, not direct hydrated in-situ wall-thickness measurements under the M1 20 °C/pH 7.2 freshwater-like conditions.
+
+The 17–45 nm observations remain useful evidence that the reported PG layer thickens substantially across the paper's growth-phase conditions. They are **not** a clean quantitative transfer interval for M1. Treat the numerical values as low-confidence comparator observations only; do not select either value or the interval as M1 geometry without a transfer/measurement model. This further supports leaving the production PG section geometry and strength unresolved for now.
