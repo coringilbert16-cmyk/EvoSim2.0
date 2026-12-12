@@ -14,6 +14,10 @@ This is the short navigation layer for the EvoSim2.0 documentation. Detailed his
 
 When records disagree, do not silently choose one. Follow the board's decision authority, reconcile the repository register and roadmap, and record the correction.
 
+## Repository maintenance
+
+- [Repository Reorganization Baseline Audit](REPOSITORY-REORGANIZATION-AUDIT.md) — current read-only baseline, branch inventory and cleanup boundaries.
+
 ## Start here
 
 | Need | Document |
