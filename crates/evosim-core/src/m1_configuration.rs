@@ -335,7 +335,7 @@ mod tests {
             ProfileId::new("profile:m1-reference").unwrap(),
             material_id,
             1,
-            glucose_id,
+            glucose_id.clone(),
             1,
             &catalog,
         ).unwrap();
