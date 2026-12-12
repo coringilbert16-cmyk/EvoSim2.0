@@ -81,6 +81,15 @@ impl M1FounderInitialization {
     ) -> (FounderSeedEnvelope, Vec<MaterialQuantityParameterRange>) {
         (self.seed, self.structural_parameter_ranges)
     }
+    pub fn into_seed_with_all_parameters(
+        self,
+    ) -> (
+        FounderSeedEnvelope,
+        Vec<MaterialQuantityParameterRange>,
+        ConfigurationParameter<AmountOfSubstanceMol>,
+    ) {
+        (self.seed, self.structural_parameter_ranges, self.atp_reserve_parameter)
+    }
 }
 
 #[derive(Debug)]
