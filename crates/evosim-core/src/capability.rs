@@ -969,6 +969,55 @@ impl D1EvaluationResult {
 }
 
 
+/// Canonical M1 D1 capability declaration: ATP-neutral passive/facilitated
+/// glucose uptake across the cytoplasmic membrane. The response-law identity
+/// is pinned to the executable D1 rate-law primitive below; this does not
+/// select a named transporter protein or imply active transport.
+pub fn m1_d1_passive_glucose_capability(
+    profile: &ProfileId,
+) -> CapabilityRealizerDefinition {
+    let glucose = MaterialDefinitionId::new("material:glucose")
+        .expect("canonical M1 glucose material identity");
+    let accepted_substrates = EvidenceValue::new(
+        ParameterStatus::Approved,
+        Some(vec![
+            CapabilitySubstrateReference::new(glucose, 1)
+                .expect("canonical M1 glucose material version"),
+        ]),
+        ParameterProvenance::new(
+            "material identity/version",
+            "M1 approved D1 passive glucose substrate",
+            "D1 accepts free glucose by passive/facilitated transport; no PTS, proton symport or ATP-driven uptake is selected.",
+            profile.clone(),
+        ).expect("canonical M1 D1 substrate provenance"),
+        profile,
+    ).expect("canonical M1 D1 substrate evidence");
+    let response_law = EvidenceValue::new(
+        ParameterStatus::Approved,
+        Some(TransportResponseLawReference::new(
+            "law:passive-facilitated-glucose",
+            1,
+            "profile-configured ATP-neutral passive glucose transport",
+        ).expect("canonical M1 D1 response-law reference")),
+        ParameterProvenance::new(
+            "response-law identity/version",
+            "M1 approved D1 passive-facilitated transport contract",
+            "The pinned law calculates uptake from the inward free-glucose gradient and evidence-backed facilitated-diffusion kinetics; it has exactly zero direct ATP effect.",
+            profile.clone(),
+        ).expect("canonical M1 D1 response-law provenance"),
+        profile,
+    ).expect("canonical M1 D1 response-law evidence");
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new("capability:d1-passive-glucose")
+            .expect("canonical M1 D1 capability identity"),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        accepted_substrates,
+        response_law,
+    ).expect("canonical M1 D1 capability definition")
+}
+
 /// Provisional, profile-scoped reversible facilitated-diffusion kinetics.
 /// The rate law uses the difference in fractional transporter occupancy:
 /// Vmax_specific × dry_mass × expression ×
