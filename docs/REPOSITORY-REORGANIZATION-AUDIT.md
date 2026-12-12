@@ -265,3 +265,46 @@ Both point to the same commit. However, the first branch is the head of open dra
 The current branch snapshot also confirms that the Issue #88 aliases are unprotected according to the legacy branch flag, but repository ruleset access remains unavailable and no branch-deletion operation is available through the connected GitHub actions. No deletion was attempted.
 
 **Branch hygiene rule reaffirmed:** do not retire branches referenced by open PRs, closed-unmerged preservation work, or unresolved external dependencies. For merged aliases, require ancestry confirmation and an administrator-level ruleset check before retirement.
+
+
+## 19. Expanded branch inventory and PR-linked classification
+
+A later branch-list snapshot returned **91 branches** (the earlier snapshot returned 96). Prefix counts in this snapshot:
+
+| Prefix | Count |
+|---|---:|
+| `m1/` | 49 |
+| `implementation/` | 24 |
+| `feature/` | 7 |
+| `cleanup/` | 2 |
+| `fix/` | 2 |
+| `bcc145/`, `chore/`, `design/`, `integration/`, `optimization/`, `research/` | 1 each |
+| Unprefixed (`main`) | 1 |
+
+There are **three open pull requests** in the repository snapshot:
+
+- PR #119 — founder T0 baseline / renderer projection; head `implementation/step-0-foundation`. Out of scope; untouched.
+- PR #120 — unresolved MReB scaffold composition; head `fix/m1-mreb-unresolved-t0`. Out of scope; untouched.
+- PR #121 — repository organization; head `chore/repository-reorganization`.
+
+The only duplicate-tip groups in this refreshed snapshot are the three Issue #88 aliases and the two MReB unresolved-fix branches. Both groups have already been dispositioned above.
+
+### Additional PR-linked branch checks
+
+| Branch | PR | PR state | Comparison with active implementation branch | Disposition |
+|---|---:|---|---|---|
+| `cleanup/pr3-documentation-salvage` | #75 | Merged | 3 commits ahead, 433 behind (diverged) | Preserve pending content-level verification; merge likely did not make the original head an ancestor. |
+| `cleanup/repository-simplification` | #39 | Merged | 9 ahead, 556 behind (diverged) | Preserve pending content-level verification; historical cleanup work was merged to a different base and later work may not include all content. |
+| `feature/adaptive-resolution-foundation` | #15 | Merged | 6 ahead, 879 behind (diverged) | Preserve pending content-level verification. |
+| `implementation/bcc162-aggregate-chemical-effects` | #38 | Merged | 0 ahead, 501 behind | Historical branch tip is already an ancestor of the active implementation branch; candidate for retirement after ruleset/external-reference check. |
+| `integration/bcc183-bcc187-foundation` | #77 | Merged | 28 ahead, 430 behind (diverged) | Preserve pending content-level verification. |
+| `implementation/bcc161-aggregate-native-effects-ledgers` | No matching PR found by head search | 7 ahead, 792 behind (diverged) | Preserve; no PR evidence and unique commits remain. |
+
+A merged PR does **not** automatically mean its source branch is redundant. Squash merges and changes merged through later branches can leave the original branch tip outside the active branch's ancestry. The diverged branches above must not be deleted until their unique commits and changed files are reconciled against the current tree and historical documentation.
+
+### Current safe-retirement candidate set
+
+- Issue #88 aliases: merged PRs #89–#91, identical tips, and their shared tip is an ancestor of the active implementation branch.
+- `implementation/bcc162-aggregate-chemical-effects`: merged PR #38 and its tip is an ancestor of the active implementation branch.
+
+These are candidates only. The connection cannot inspect repository rulesets and provides no branch-delete action, so no branch has been deleted. All other branches remain preserved pending a positive evidence-based disposition.
