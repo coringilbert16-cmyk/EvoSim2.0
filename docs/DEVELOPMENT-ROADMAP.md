@@ -2584,3 +2584,11 @@ The user approved an evidence-based estimate-and-test approach. The first provis
 The browser/WASM environment bridge is already implemented and automated-browser-tested; the current page truthfully displays the 721-patch world and zero organisms. The remaining renderer work is Founder publication and visible organism/structure projection, not building the environment bridge again.
 
 M1 remains **NOT DEMONSTRATED**. The provisional values are hypotheses to test, not evidence of viability.
+
+## 2026-12-12 — Material parameter range binding increment
+
+The existing MaterialQuantityParameterRange now binds an exact material ID and catalog version, and validates the actual MaterialInventoryEntry supplied from its existing owner against identity, version, quantity basis and configured interval. This reuses the existing inventory and range types; it adds no parallel owner or inventory system.
+
+The four core inventory-binding regression tests passed in CI run #48982374096 at commit f128bb96499d2a7be1388f29d4ecf3d54dc79467 (Rust and GUI jobs). One additional zero-version regression test and a documentation comment were committed afterward; they are not yet verified on the current head.
+
+**Still open:** instantiate the M1 provisional ranges for the actual membrane/PG/MReB/carrier entries; pass and validate them in the strict Founder T0 initializer; compare required parameter IDs against a profile-owned declaration set; retain the realized parameter-value link with the run/Founder state; and add the coupled constraints that existing structure/ownership validators do not already cover. The required flag on an individual range is still declaration metadata and does not detect an omitted required range by itself.
