@@ -24,12 +24,14 @@ When records disagree, do not silently choose one. Follow the board's decision a
 | Adaptive-resolution architecture and acceptance | [Adaptive-Resolution Foundation Plan](ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md) |
 | Software boundaries | [Architecture](ARCHITECTURE.md) |
 | Scientific model and initial MVS | [Master Charter](EVOSIM-2.0-MASTER-CHARTER.md) |
+| Biological parameter ranges, viability and environmental fit | [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md) |
 | Specification-to-code responsibilities | [Specification-Implementation Map](SPECIFICATION-IMPLEMENTATION-MAP.md) |
 | Cross-artifact update procedure | [Traceability Protocol](TRACEABILITY-AND-SYNCHRONIZATION.md) |
 | Repository cleanup decisions | [Repository Cleanup Record](REPOSITORY-CLEANUP.md) |
 
 ## Specifications and implementation references
 
+- [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md)
 - [Environment-First Blueprint](ENVIRONMENT-FIRST-BLUEPRINT.md)
 - [Environment Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md)
 - [Environment Schema Closure](STEP-0.1-ENVIRONMENT-SCHEMA-CLOSURE.md)
