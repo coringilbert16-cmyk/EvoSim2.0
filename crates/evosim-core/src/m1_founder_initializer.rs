@@ -31,6 +31,7 @@ use crate::{
         PeptidoglycanCarrierContents, StructureComposition,
     },
     profile::ProfileCatalog,
+    quantity::AmountOfSubstanceMol,
 };
 
 /// All biological values that are not derivable from the accepted geometric
