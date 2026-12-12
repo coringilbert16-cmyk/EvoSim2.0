@@ -277,6 +277,45 @@ pub fn build_m1_provisional_founder_structural_t0_bundle(
     Ok((structural_inputs, parameter_ranges))
 }
 
+/// The single first-run bundle for the provisional structural inventories and
+/// ATP reserve. This is not a complete Founder seed: MReB composition remains
+/// caller-supplied and all genome, machinery, acquired-stock and capability
+/// inputs remain owned by the strict Founder initializer caller.
+pub struct M1FounderStructuralEnergyT0Bundle {
+    pub structural_inputs: M1FounderStructureT0Inputs,
+    pub structural_parameter_ranges: Vec<MaterialQuantityParameterRange>,
+    pub atp_reserve: AtpReserve,
+    pub atp_reserve_parameter: ConfigurationParameter<AmountOfSubstanceMol>,
+}
+
+/// Assemble all currently assignable structural and energy T0 values together
+/// against the exact material catalog versions and selected profile.
+pub fn build_m1_provisional_founder_structural_energy_t0_bundle(
+    material_catalog: &MaterialCatalog,
+    profile_id: ProfileId,
+    membrane_material_version: u32,
+    pg_material_version: u32,
+    carrier_material_version: u32,
+    mreb_composition: StructureComposition,
+) -> Result<M1FounderStructuralEnergyT0Bundle, M1FounderBaselineBuildError> {
+    let (structural_inputs, structural_parameter_ranges) =
+        build_m1_provisional_founder_structural_t0_bundle(
+            material_catalog,
+            profile_id.clone(),
+            membrane_material_version,
+            pg_material_version,
+            carrier_material_version,
+            mreb_composition,
+        )?;
+    let (atp_reserve, atp_reserve_parameter) =
+        m1_provisional_founder_atp_reserve(profile_id)?;
+    Ok(M1FounderStructuralEnergyT0Bundle {
+        structural_inputs,
+        structural_parameter_ranges,
+        atp_reserve,
+        atp_reserve_parameter,
+    })
+}
 /// Construct the profile-scoped parameter ranges for the material quantities
 /// selected by the provisional first-run structural configuration. These are
 /// evidence-bearing bounds, not probability distributions or viability claims.
@@ -662,6 +701,28 @@ mod tests {
         ));
     }
 
+    #[test]
+    fn structural_energy_bundle_combines_exact_catalog_structures_ranges_and_atp() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            crate::identity::CatalogVersionId::new("catalog:m1-structural-energy-bundle-test").unwrap(),
+        ).unwrap();
+        let profile_id = ProfileId::new("profile:m1-structural-energy-bundle-test").unwrap();
+        let bundle = build_m1_provisional_founder_structural_energy_t0_bundle(
+            &catalog, profile_id.clone(), 1, 1, 1, StructureComposition::Unresolved,
+        ).unwrap();
+        assert_eq!(bundle.structural_parameter_ranges.len(), 4);
+        assert_eq!(bundle.atp_reserve.amount().value(), M1_FOUNDER_ATP_RESERVE_MOL);
+        assert_eq!(
+            bundle.atp_reserve_parameter.value().unwrap().value(),
+            bundle.atp_reserve.amount(),
+        );
+        assert_eq!(bundle.atp_reserve_parameter.provenance().profile_scope(), &profile_id);
+        assert!(matches!(bundle.structural_inputs.mreb_composition, StructureComposition::Unresolved));
+        let PeptidoglycanCarrierContents::Present(carrier) = bundle.structural_inputs.pg_carrier else {
+            panic!("provisional carrier pool is present");
+        };
+        assert_eq!(carrier.total().unwrap(), MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_TOTAL));
+    }
     #[test]
     fn provisional_structural_parameter_ranges_are_profile_scoped_and_evidence_complete() {
         use crate::{configuration::RunParameterSet, identity::ProfileId};
