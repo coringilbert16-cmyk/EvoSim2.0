@@ -9,7 +9,9 @@ use crate::{
         BodyGeometryError, BodyShape, GeometryStatus, OrganismBodyGeometry,
         SurfaceCoordinateRegion,
     },
-    identity::{ProfileId, StructureId},
+    identity::{MaterialDefinitionId, ProfileId, StructureId},
+    material::{MaterialCatalog, MaterialDefinitionError, MaterialInventoryEntry},
+    quantity::{MassKg, MaterialQuantity, QuantityError},
     organism::{
         OrganismMaterialState, OrganismStructureContents, OrganismStructureState,
         PeptidoglycanCarrierContents, StructureArchitecture, StructureComposition,
@@ -29,6 +31,11 @@ pub const M1_FOUNDER_MEMBRANE_PG_ID: &str = "material:cg-phosphatidylglycerol";
 pub const M1_FOUNDER_MEMBRANE_CL_ID: &str = "material:cg-cardiolipin";
 pub const M1_FOUNDER_PG_REPEAT_UNIT_ID: &str = "material:cg-peptidoglycan-repeat-unit";
 pub const M1_FOUNDER_PG_CARRIER_ID: &str = "material:cg-undecaprenyl-carrier";
+pub const M1_FOUNDER_MEMBRANE_OTHER_ID: &str = "material:cg-other-membrane-lipid-family";
+pub const M1_FOUNDER_MEMBRANE_PG_EQUIVALENTS: u64 = 11_256_000;
+pub const M1_FOUNDER_MEMBRANE_OTHER_EQUIVALENTS: u64 = 5_544_000;
+pub const M1_FOUNDER_PG_MASS_KG: f64 = 3.28e-17;
+pub const M1_FOUNDER_PG_CARRIER_TOTAL: u64 = 150_000;
 /// Profile-scoped reference identity only; not a T0 scaffold inventory.
 pub const M1_FOUNDER_MREB_ID: &str = "material:ecoli-k12-mreb-protein";
 
@@ -41,6 +48,9 @@ pub enum M1FounderBaselineBuildError {
     PgRegionalAllocationsUnresolved,
     Structure(StructureStateError),
     Geometry(BodyGeometryError),
+    MaterialIdentityUnavailable { material_id: String, material_version: u32 },
+    MaterialInventory(MaterialDefinitionError),
+    Quantity(QuantityError),
 }
 
 impl std::fmt::Display for M1FounderBaselineBuildError {
@@ -53,6 +63,9 @@ impl std::fmt::Display for M1FounderBaselineBuildError {
             Self::PgRegionalAllocationsUnresolved => f.write_str("M1 founder PG regional material allocation is unresolved"),
             Self::Structure(error) => write!(f, "founder baseline structure construction failed: {error}"),
             Self::Geometry(error) => write!(f, "founder baseline geometry construction failed: {error:?}"),
+            Self::MaterialIdentityUnavailable { material_id, material_version } => write!(f, "provisional Founder material {material_id}@{material_version} is absent from the pinned catalog"),
+            Self::MaterialInventory(error) => write!(f, "provisional Founder material inventory construction failed: {error}"),
+            Self::Quantity(error) => write!(f, "provisional Founder quantity construction failed: {error}"),
         }
     }
 }
@@ -64,6 +77,12 @@ impl From<StructureStateError> for M1FounderBaselineBuildError {
 }
 impl From<BodyGeometryError> for M1FounderBaselineBuildError {
     fn from(error: BodyGeometryError) -> Self { Self::Geometry(error) }
+}
+impl From<MaterialDefinitionError> for M1FounderBaselineBuildError {
+    fn from(error: MaterialDefinitionError) -> Self { Self::MaterialInventory(error) }
+}
+impl From<QuantityError> for M1FounderBaselineBuildError {
+    fn from(error: QuantityError) -> Self { Self::Quantity(error) }
 }
 
 /// Explicit structural T0 inputs. Quantities are supplied by the selected
@@ -115,6 +134,75 @@ pub fn build_m1_founder_structures_with_t0_inputs(
         inputs.mreb_composition,
         inputs.pg_carrier,
     )
+}
+
+/// Assemble the evidence-backed membrane, PG and carrier candidate values
+/// from the provisional first-run configuration. The MReB composition is
+/// deliberately caller-supplied because the approved profile reference still
+/// leaves scaffold incorporation unresolved. Passing Unresolved preserves
+/// that blocker; this helper never invents a scaffold quantity.
+pub fn build_m1_provisional_founder_structure_t0_inputs(
+    material_catalog: &MaterialCatalog,
+    membrane_material_version: u32,
+    pg_material_version: u32,
+    carrier_material_version: u32,
+    mreb_composition: StructureComposition,
+) -> Result<M1FounderStructureT0Inputs, M1FounderBaselineBuildError> {
+    let resolve = |id: &str, version: u32| -> Result<MaterialDefinitionId, M1FounderBaselineBuildError> {
+        let material_id = MaterialDefinitionId::new(id).expect("static M1 material identity");
+        if version == 0 || material_catalog.resolve_definition(&material_id, version).is_none() {
+            return Err(M1FounderBaselineBuildError::MaterialIdentityUnavailable {
+                material_id: id.to_owned(),
+                material_version: version,
+            });
+        }
+        Ok(material_id)
+    };
+
+    let pg_lipid_id = resolve(M1_FOUNDER_MEMBRANE_PG_ID, membrane_material_version)?;
+    let other_lipid_id = resolve(M1_FOUNDER_MEMBRANE_OTHER_ID, membrane_material_version)?;
+    let pg_id = resolve(M1_FOUNDER_PG_REPEAT_UNIT_ID, pg_material_version)?;
+    let carrier_id = resolve(M1_FOUNDER_PG_CARRIER_ID, carrier_material_version)?;
+
+    let membrane_composition = StructureComposition::Present(vec![
+        MaterialInventoryEntry::new(
+            pg_lipid_id,
+            membrane_material_version,
+            MaterialQuantity::Count(M1_FOUNDER_MEMBRANE_PG_EQUIVALENTS),
+        )?,
+        MaterialInventoryEntry::new(
+            other_lipid_id,
+            membrane_material_version,
+            MaterialQuantity::Count(M1_FOUNDER_MEMBRANE_OTHER_EQUIVALENTS),
+        )?,
+    ]);
+    let pg_entry = MaterialInventoryEntry::new(
+        pg_id,
+        pg_material_version,
+        MaterialQuantity::Mass(MassKg::new(M1_FOUNDER_PG_MASS_KG)?),
+    )?;
+    let peptidoglycan_composition = StructureComposition::Present(vec![pg_entry.clone()]);
+    let pg_regional_material_allocations = vec![StructureRegionMaterialAllocation::new(
+        "surface:whole",
+        vec![pg_entry],
+    )?];
+    let pg_carrier = PeptidoglycanCarrierContents::Present(
+        crate::organism::PeptidoglycanCarrierPool::new(
+            carrier_id,
+            carrier_material_version,
+            MaterialQuantity::Count(M1_FOUNDER_PG_CARRIER_TOTAL),
+            MaterialQuantity::Count(0),
+            MaterialQuantity::Count(0),
+        )?,
+    );
+
+    Ok(M1FounderStructureT0Inputs {
+        membrane_composition,
+        peptidoglycan_composition,
+        pg_regional_material_allocations,
+        mreb_composition,
+        pg_carrier,
+    })
 }
 
 /// Provisional architecture-only builder. It preserves the three approved
