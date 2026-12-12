@@ -2700,3 +2700,14 @@ The evidence review identified that native E. coli MReB filaments are antiparall
 The provisional structural-energy bundle now builds the exact material identity/version entry and matching profile-scoped range. The strict initializer validates this entry like the membrane, PG and carrier quantities. The separate 17,000-molecule total-cellular comparator is not seeded; no soluble MReB pool is initialized, avoiding duplicate ownership. The E. coli K-12 protein identity is used only as a single-protein mechanism comparator for synthetic M1, not as a whole-organism template.
 
 **Still unresolved:** higher-order bundle multiplicity, filament segment locations/lengths/pitch, membrane attachment, section modulus, load share and mechanical resistance. The scaffold count does not by itself establish those properties. This supersedes the earlier 716-equivalent exploratory-only and unresolved-T0 statements.
+
+
+### Verification — exact head adfe1e514b91c5172f1cf14f190480d28b7badb0
+
+CI run #48988593197 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 660 tests passed, zero failed
+- GUI production build and Playwright browser smoke
+
+The structural-energy bundle now supplies and validates the MReB 1,432-equivalent T0 point and 938–1,974 range. Browser smoke confirms 721 authoritative SVG patches and tick advancement; Founder count remains zero. This is software verification, not an initialized Founder or M1 viability demonstration.
