@@ -517,7 +517,7 @@ mod tests {
     fn atp_parameter_rejects_a_value_different_from_the_actual_reserve() {
         let profile_id = ProfileId::new("profile:m1-atp-range-test").unwrap();
         let (_, parameter) = crate::m1_founder_baseline::m1_provisional_founder_atp_reserve(profile_id.clone()).unwrap();
-        assert_eq!(validate_m1_founder_atp_parameter(&profile_id, AmountOfSubstanceMol::new(1.0e-18).unwrap(), &parameter), Err(M1FounderInitializationError::AtpReserveParameterValueMismatch));
+        assert!(matches!(validate_m1_founder_atp_parameter(&profile_id, AmountOfSubstanceMol::new(1.0e-18).unwrap(), &parameter), Err(M1FounderInitializationError::AtpReserveParameterValueMismatch)));
     }
     #[test]
     fn initializer_range_gate_validates_every_actual_structural_and_carrier_entry() {
