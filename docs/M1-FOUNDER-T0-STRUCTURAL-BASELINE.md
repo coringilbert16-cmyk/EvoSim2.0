@@ -8,6 +8,14 @@ This baseline applies to the selected synthetic monoderm, lactic-acid-bacterium-
 
 The structural architecture is deliberately coarse-grained. Geometry and architecture declarations do not, by themselves, establish material quantity, composition, thickness, filament organization, mechanical resistance or repair demand.
 
+## Parameter ranges and founder-instance interpretation
+
+This baseline records unresolved quantities as unresolved; it must not be read as a demand to choose one universal founder inventory. Under the approved EVO-BIO-002 principle, the eventual founder configuration should be selected from an evidence-backed, physically admissible parameter space. A concrete T0 founder is one realized instance, not the definition of all viable founders.
+
+Where evidence supports bounds, record a profile-scoped interval with source, rationale, assumptions and uncertainty. Where it does not, retain an unresolved value. Do not substitute a guessed midpoint, a comparator organism's inventory, or an arbitrary positive default. Composition totals, PG regional allocation, scaffold geometry, carrier availability, ATP reserve and bootstrap demand must be validated as coupled constraints where their governing relationships are established.
+
+The physical interval is not itself a viability guarantee or probability distribution. M1 viability still requires successful operation and sustained maintenance under the specified finite environment. See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md) for the governing distinction and implementation requirements.
+
 ## Geometry-derived quantities
 
 For a capsule with total length L = 2.0 µm and diameter d = 0.8 µm, radius r = 0.4 µm and cylindrical length L-d = 1.2 µm:
