@@ -2321,3 +2321,6 @@ The first-run MReB-like scaffold now has a concrete evidence-bounded T0 candidat
 The provisional structural-energy bundle creates the exact material identity/version entry and matching range, which the strict initializer validates. The separate 17,000-molecule total-cellular comparator is not seeded; no soluble MReB pool is initialized, avoiding a second owner. E. coli K-12 MReB is used only as a single-protein mechanism comparator for synthetic M1.
 
 This assigns a starting scaffold quantity, not filament organization or mechanical resistance. Bundle multiplicity, segment locations, pitch, cross-section, membrane attachment and load share remain unresolved. Do not derive strength from count alone.
+
+
+Exact-head CI run #48988593197 on adfe1e514b91c5172f1cf14f190480d28b7badb0 passed formatting, Clippy with warnings denied, 660 workspace tests, GUI build and browser smoke. The browser still renders 721 authoritative patches and zero Founder organisms. The new MReB T0 point/range and strict initializer checks are software-verified; M1 remains not demonstrated.
