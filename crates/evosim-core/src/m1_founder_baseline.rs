@@ -423,4 +423,79 @@ mod tests {
         };
         assert_eq!(records[1].regional_material_allocations().unwrap().len(), 1);
     }
+    #[test]
+    fn provisional_t0_inputs_assign_membrane_pg_and_carrier_without_inventing_mreb() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            crate::identity::CatalogVersionId::new("catalog:m1-provisional-structure-test").unwrap(),
+        ).unwrap();
+        let inputs = build_m1_provisional_founder_structure_t0_inputs(
+            &catalog,
+            1,
+            1,
+            1,
+            StructureComposition::Unresolved,
+        ).unwrap();
+
+        let StructureComposition::Present(membrane) = inputs.membrane_composition else {
+            panic!("provisional membrane composition is explicit");
+        };
+        assert_eq!(membrane.len(), 2);
+        let pg_lipid = membrane.iter().find(|entry|
+            entry.material_id().as_str() == M1_FOUNDER_MEMBRANE_PG_ID
+        ).unwrap();
+        let other_lipid = membrane.iter().find(|entry|
+            entry.material_id().as_str() == M1_FOUNDER_MEMBRANE_OTHER_ID
+        ).unwrap();
+        assert_eq!(pg_lipid.quantity(), MaterialQuantity::Count(11_256_000));
+        assert_eq!(other_lipid.quantity(), MaterialQuantity::Count(5_544_000));
+        assert_eq!(
+            pg_lipid.quantity().checked_add(other_lipid.quantity()).unwrap(),
+            MaterialQuantity::Count(16_800_000),
+        );
+
+        let StructureComposition::Present(pg) = inputs.peptidoglycan_composition else {
+            panic!("provisional PG mass is explicit");
+        };
+        assert_eq!(pg.len(), 1);
+        assert_eq!(
+            pg[0].quantity(),
+            MaterialQuantity::Mass(MassKg::new(3.28e-17).unwrap()),
+        );
+        assert_eq!(inputs.pg_regional_material_allocations.len(), 1);
+        assert_eq!(inputs.pg_regional_material_allocations[0].region_id(), "surface:whole");
+        assert_eq!(
+            inputs.pg_regional_material_allocations[0].materials(),
+            pg.as_slice(),
+        );
+
+        let PeptidoglycanCarrierContents::Present(carrier) = inputs.pg_carrier else {
+            panic!("provisional PG carrier pool is explicit");
+        };
+        assert_eq!(carrier.total().unwrap(), MaterialQuantity::Count(150_000));
+        assert_eq!(carrier.available(), MaterialQuantity::Count(150_000));
+        assert_eq!(carrier.engaged(), MaterialQuantity::Count(0));
+        assert_eq!(carrier.recovery_recycling(), MaterialQuantity::Count(0));
+        assert!(matches!(inputs.mreb_composition, StructureComposition::Unresolved));
+    }
+
+    #[test]
+    fn provisional_t0_inputs_require_exact_material_catalog_versions() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            crate::identity::CatalogVersionId::new("catalog:m1-provisional-version-test").unwrap(),
+        ).unwrap();
+        assert!(matches!(
+            build_m1_provisional_founder_structure_t0_inputs(
+                &catalog,
+                2,
+                1,
+                1,
+                StructureComposition::Unresolved,
+            ),
+            Err(M1FounderBaselineBuildError::MaterialIdentityUnavailable {
+                material_version: 2,
+                ..
+            })
+        ));
+    }
+
 }
