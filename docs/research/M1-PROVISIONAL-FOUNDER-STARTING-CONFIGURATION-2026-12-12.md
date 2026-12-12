@@ -238,20 +238,45 @@ The nominal values form one coherent **candidate point**. Before production init
 1. Add/confirm the coarse-grained “other membrane lipid family” material identity and bind all estimated structural values to exact catalog/profile versions.
 2. Bind the selected membrane, PG, MReB and carrier values into the existing M1 founder structure inputs; preserve each parameter's evidence and uncertainty.
 3. Derive the exact PG regional partition from the existing profile-owned surface-region geometry and validate its sum against the parent inventory.
-4. Close the D1 passive-realizer law at the chosen freshwater glucose concentration without substituting PTS, proton symport or ATP-driven transport.
+4. Connect the provisional D1 passive-facilitated rate law to the simulation scheduler's physical operation duration, validate the M1 expression normalization, and compare predicted uptake against the actual ATP-maintenance demand at 10 nM. Do not substitute PTS, proton symport or ATP-driven transport.
 5. Populate finite D6 precursor/cofactor inputs and establish the D4 source path or another already-approved finite source strategy.
-6. Supply the eleven missing production capability definitions/instances, genome/R10 material, and finite acquired-material stock.
+6. Supply the eleven remaining production capability definitions/instances, genome/R10 material, and finite acquired-material stock; the D1 rate-law primitive does not create a production capability instance.
 7. Complete D3 product export/disposition and D7 PG assembly/turnover.
 8. Calibrate the existing transverse-bending damage model from the selected material/geometry inputs, then run a controlled damage-and-repair trace through D6/D7/D8.
 9. Initialize the Founder in the real 721-patch world, execute biological operations (not merely advance the clock), and inspect the same authoritative Rust snapshot in the browser renderer.
 
-The browser/WASM bridge for the environment already exists and has passed automated browser smoke testing. It currently displays the 721-patch world and zero organisms. The remaining renderer task is to initialize and publish the Founder, display its actual body/structures/material state, and reflect committed damage and repair. Do not describe the environment bridge itself as still missing.
+The browser/WASM bridge for the environment already exists and has passed automated browser smoke testing. It displays the 721-patch world, finite D-glucose and L-aspartate layers, exact glucose quantities, and zero organisms. The remaining renderer task is to initialize and publish the Founder, display its actual body/structures/material state, and reflect committed damage and repair. Do not describe the environment bridge itself as still missing.
 
-**M1 remains NOT DEMONSTRATED** until one Founder operates and maintains itself over simulation time in this finite world, with no hidden replenishment or free energy, and is visible from authoritative engine state.
+**M1 remains NOT DEMONSTRATED** until one Founder operates and maintains itself over a declared physical time interval in this finite world, with no hidden replenishment or free energy, and is visible from authoritative engine state. The current simulation clock counts discrete ticks but does not yet assign physical duration to a tick.
+
+
+## 6.1 D1 passive-facilitated rate law — provisional first-run candidate
+
+The D1 eligibility gate already checked exact glucose identity/version, an inward chemical-activity gradient, external and internal free-substrate snapshots, membrane area, capability definition/instance, expression and functional realizer. Previously, however, the acquisition proposal still required an independently supplied molar amount; the response-law reference was only a label and did not calculate flux.
+
+**Implemented:** a profile-scoped reversible passive-facilitated rate-law primitive now calculates an amount for an explicit physical operation duration and creates a snapshot-pinned D1 acquisition proposal. The proposal retains the kinetic law and duration. It:
+- uses the pinned response-law ID/version;
+- requires evidence-backed Km, Vmax-per-dry-mass and dry-mass values;
+- uses the measured external/internal free glucose concentrations and the capability's relative expression;
+- computes net transport from the difference in fractional occupancy, (C_{out}/(K_m+C_{out})-C_{in}/(K_m+C_{in}));
+- caps uptake at the actual finite external free-glucose stock;
+- keeps D1 ATP-neutral; and
+- allows a physically valid zero internal glucose activity at Founder startup.
+
+The reversible occupancy-difference equation is a **model-derived assumption**, not the exact kinetic equation fitted by the comparator papers. It provides a first executable hypothesis that can be revised from measured simulation traces.
+
+**Parameter evidence:**
+- Weisser et al. (1995) measured facilitated diffusion by the Zymomonas mobilis Glf transporter expressed in E. coli: glucose Km 4.1 mM and Vmax 75 nmol/min/mg dry cell mass at 15 °C. Converted Vmax is 1.25 × 10⁻³ mol/(s·kg dry mass). This is the best-case kinetic comparator selected for the first candidate, not a claim that M1 uses the native Zymomonas organism or has the same expression level. https://journals.asm.org/doi/10.1128/jb.177.11.3351-3354.1995
+- A monoderm Bifidobacterium animalis subsp. lactis comparator also supports facilitated diffusion without an energetic symport requirement, but its measured Kt was 14.8 ± 3.4 mM and Vmax 130 ± 30 nmol/min/mg cell protein. This supports the mechanism class while showing that known monoderm facilitators can be low-affinity. https://journals.asm.org/doi/10.1128/AEM.01280-08
+- The 70 µM GlcP comparator is a glucose-proton symporter and is explicitly excluded; it is not used as a substitute for the approved passive mechanism.
+
+At 10 nM external glucose (1.0 × 10⁻⁵ mol/m³), zero internal glucose, 200 fg nominal dry mass, relative expression 1.0 and a 1-second operation, the provisional law predicts approximately **6.10 × 10⁻²⁵ mol/s**, or **0.37 glucose molecules per second**. At that constant rate, importing the 1.05 × 10⁻¹⁸ mol glucose needed to generate the nominal 2.1 × 10⁻¹⁸ mol ATP reserve at 2 ATP/glucose would take about **20 days**; exhausting one patch's 1.0 × 10⁻¹⁷ mol glucose stock would take about **190 days**. These are model calculations, not measured M1 performance. They signal that 10 nM may be too dilute for practical self-maintenance with known passive-facilitator kinetics.
+
+**Remaining D1 integration:** the simulation clock currently advances integer ticks without a physical duration. The rate law therefore requires an explicit TimeSeconds operation window; the scheduler does not yet supply that window automatically. M1-specific transporter expression is also unresolved. The first production test must measure ATP maintenance demand and compare it with this uptake estimate before changing the environment or mechanism.
 
 ## 7. First-run failure diagnosis
 
-Record, at minimum, each tick's:
+Record, at minimum, each operation/tick's (including explicit elapsed seconds for kinetic operations):
 - environmental glucose/aspartate stocks and local concentrations;
 - internal free glucose, lactate and relevant precursor pools;
 - ATP reserve and all ATP debits/credits;
@@ -280,14 +305,15 @@ Change the smallest causal input supported by the trace. Do not tune unrelated p
 |---|---|---|---|
 | Capsule geometry | Approved profile input / analytic derivation | High for model geometry | Not a universal biological size |
 | World patch count, volume, T, pH, pressure, aspartate | Existing synthetic-world profile | High for configured scenario | Synthetic scenario, not a measured lake |
-| Glucose 5–20 nM | Literature comparator | Moderate | Freshwater studies differ by lake, season and assay |
+| Glucose 10 nM per 1 nL patch | Provisional freshwater allocation | Low-moderate | 5–20 nM is an exploratory scenario bracket from freshwater free-sugar observations, not a glucose-specific measured interval |
 | Membrane lipid count | Model-derived from area and footprint | Moderate-low | Lipid footprint and leaflet organization are approximate |
 | PG 67% headgroup fraction | Literature comparator | Low-moderate | Strain and growth-condition specific; remainder aggregate |
 | Whole-wall thickness/cross-linking | Literature comparator | Low-moderate | Different LAB strain/chemotype, preparation and growth-state transfer |
 | PG mass | Model-derived from dry-mass and PG-component bounds | Low-moderate | Broad allometry and species-level composition uncertainty |
 | MReB total pool | Literature comparator | Moderate | E. coli K-12 reference, not M1 |
-| MReB scaffold contour-equivalent amount | Model-derived provisional estimate | Low | Combines native E. coli total-pool and polymer-imaging comparators; bundles may make the estimate low |
+| MReB scaffold contour-equivalent amount | Exploratory model-derived comparator only; not used in T0 | Low | Combines native E. coli total-pool and polymer-imaging comparators; bundle multiplicity and growth-condition transfer unresolved |
 | MReB filament geometry/modulus | Literature/model comparator | Low-moderate | Different species and modeling assumptions; whole-cell stiffness contribution is not a direct M1 load share |
 | PG carrier pool | Literature comparator | Low | Whole-cell reference estimate, not direct M1 carrier census |
 | ATP 2.4–3.5 mM | Literature comparator | Moderate | L. lactis at 30 °C under glucose-fed fermentation |
-| D1/D3/D4/D6/D7/D8 execution | Mechanism/integration state | Not a parameter confidence question | Missing execution contracts cannot be filled by numeric estimates |
+| D1 | Provisional passive-facilitated rate law implemented; runtime duration/production capability integration incomplete | Low | Glf comparator kinetics and reversible occupancy-difference law are not M1-fitted |
+| D3/D4/D6/D7/D8 execution | Mechanism/integration state | Not a parameter confidence question | Missing execution contracts cannot be filled by numeric estimates |
