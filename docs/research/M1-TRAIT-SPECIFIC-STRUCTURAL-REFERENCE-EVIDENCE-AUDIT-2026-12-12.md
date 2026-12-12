@@ -54,6 +54,7 @@ This division is a research recommendation, not an approved change to the founde
 ## References
 
 - Cell wall structure and function in lactic acid bacteria (2014), including L. lactis L-Lys versus L. plantarum mDAP PG: https://pmc.ncbi.nlm.nih.gov/articles/PMC4155827/
+- Identification of the amidotransferase responsible for mDAP amidation in *L. plantarum* PG (2011): https://doi.org/10.1128/jb.05060-11
 - Distinct and Specific Role of NlpC/P60 Endopeptidases LytA and LytB in Cell Elongation and Division of *L. plantarum* (2019): https://pmc.ncbi.nlm.nih.gov/articles/PMC6473061/
 - The role of membrane physiology in sHSP Lo18-lipid interaction and lipochaperone activity (2024), lipidomics of exponential-phase *L. plantarum*: https://www.nature.com/articles/s41598-024-67362-6
 - Analyses of the Effect of Peptidoglycan on Photocatalytic Bactericidal Activity Using Different Growth Phases of *L. plantarum* (2021): https://doi.org/10.3390/catal11020147
