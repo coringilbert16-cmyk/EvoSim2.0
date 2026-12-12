@@ -2644,7 +2644,9 @@ This verifies the implementation primitives and browser projection, not D1 produ
 
 The provisional 3.5 mM ATP concentration at the 200 fg nominal dry-mass point corresponds to 2.10 × 10⁻¹⁸ mol using the documented 0.600 fL intracellular aqueous volume. The M1 baseline now builds the authoritative `AtpReserve` and its profile-scoped `ConfigurationParameter` from the same typed value. The strict Founder initializer requires the parameter to be required and profile-matched, validates that its value exactly matches the organism's one ATP reserve, and retains the parameter with the initialized result. This is evidence/provenance binding, not a bootstrap-feasibility or self-maintenance pass.
 
-**Verification boundary:** focused tests cover the nominal reserve, wrong profile scope and mismatch against the authoritative ATP value. These changes are committed on PR #124; the current head still requires a fresh CI run before these new tests are treated as passing.
+**Unified configuration:** `M1FounderStructuralEnergyT0Bundle` now assembles the exact-version membrane/PG/carrier inputs, their matching material parameter ranges, and the ATP reserve/parameter pair into one profile-scoped T0 package. MReB remains caller-supplied and unresolved by default, so the bundle cannot silently pass the strict initializer without a defensible MReB composition.
+
+**Verification:** CI run #48987136203 passed at code commit `6f81607a341a1dde6e3ea6f511a071262a779141`: Rust formatting, Clippy with warnings denied, all workspace tests, GUI typecheck/build and browser smoke. This includes the ATP binding and combined structural-energy bundle tests. The PR branch subsequently advanced with additional capability-layer changes; those later changes are not covered by this exact-head CI run.
 
 **Next:** determine whether the existing MReB evidence is sufficient to select a bounded provisional scaffold composition for T0 without pretending it establishes load-bearing resistance. Keep the resistance calculation blocked until material/geometry evidence supports it.
 
