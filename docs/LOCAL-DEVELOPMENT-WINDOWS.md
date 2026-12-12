@@ -33,19 +33,19 @@ For maintainers building a standalone installer, see [the Control Center build g
 7. Start the control menu:
 
    ```powershell
-   .\evosim.ps1
+   .\\evosim.ps1
    ```
 
 8. Choose **1 — Setup dependencies**. This creates the repository-local Python virtual environment, installs the Python development extras and installs the GUI npm dependencies. Cargo resolves Rust dependencies when checks/builds are run.
 
 ## Daily use
 
-Run `.\evosim.ps1` from the repository root.
+Run `.\\evosim.ps1` from the repository root.
 
 | Menu action | What it does |
 |---|---|
 | Setup dependencies | Installs Python and GUI dependencies locally |
-| Sync from GitHub | Fetches and fast-forward-pulls the selected branch |
+| Sync from GitHub | Preserves tracked and untracked local edits in a temporary Git stash, fetches and fast-forward-pulls the selected branch, then restores the edits |
 | Full local verification | Rust fmt, Clippy, Rust tests, GUI typecheck/build, Python pytest |
 | Run Rust simulation | Runs `cargo run -p evosim-core --bin evosim` |
 | Launch GUI | Starts the Vite development server on loopback |
@@ -54,24 +54,25 @@ Run `.\evosim.ps1` from the repository root.
 The commands can also be run directly from the repository root:
 
 ```powershell
-.\evosim.ps1 setup
-.\evosim.ps1 sync
-.\evosim.ps1 verify
-.\evosim.ps1 sim
-.\evosim.ps1 gui
-.\evosim.ps1 status
+.\\evosim.ps1 setup
+.\\evosim.ps1 sync
+.\\evosim.ps1 verify
+.\\evosim.ps1 sim
+.\\evosim.ps1 gui
+.\\evosim.ps1 status
 ```
 
 ## Safety behavior
 
-- Sync refuses to run if the working tree has tracked or untracked changes.
-- Sync refuses to switch branches automatically.
+- Sync requires the expected project branch and official origin; it does not switch branches automatically.
+- If tracked or untracked local edits exist, sync attempts to preserve them in a Git stash before updating, then restores them afterward. It does not discard edits.
 - Sync uses `git pull --ff-only`; it never resets, force-pulls, discards files or rewrites local commits.
+- If the update or restoration cannot complete safely, inspect the error and Git status. A failed restoration leaves the preservation stash available for recovery; do not delete it until the local edits are restored.
 - GitHub authentication is delegated to the user's normal Git credential manager/SSH setup. No token is stored in project files.
 - Local run logs are written beneath `artifacts/local-runs/`; generated build/dependency folders remain local.
 - GitHub Actions is not required for any local command.
 
-If sync refuses because the working tree is dirty, inspect `git status` and commit or stash changes deliberately. If fast-forward fails, inspect the local and remote histories; do not use `reset --hard` as a shortcut.
+If fast-forward fails, inspect the local and remote histories; do not use `reset --hard` as a shortcut.
 
 ## Current limitations — do not confuse launchability with simulation completeness
 
@@ -88,7 +89,7 @@ If sync refuses because the working tree is dirty, inspect `git status` and comm
 - [ ] Complete dependency setup.
 - [ ] Run repository status.
 - [ ] Sync a clean branch successfully.
-- [ ] Verify dirty-tree protection prevents sync.
+- [ ] Verify sync preserves and restores tracked and untracked local edits.
 - [ ] Run all local checks and retain the generated log.
 - [ ] Launch the Rust executable.
 - [ ] Launch and stop the GUI.
