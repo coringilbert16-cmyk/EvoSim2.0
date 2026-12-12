@@ -2671,3 +2671,12 @@ CI run #48986921512 passed:
 - Browser: 721 authoritative SVG patches rendered, tick advanced 0→1, Founder count remained zero.
 
 This verifies the D1 kinetic primitive, D6 profile composition, structural parameter binding and renderer projection contracts. It does not establish an initialized Founder, production D6 flux, or M1 viability.
+
+
+## 2026-12-12 — Canonical D1 capability included in M1 profile
+
+The canonical M1 profile factory now supplies the approved FM02 passive-glucose capability definition itself, pinned to the same response-law ID/version used by the executable D1 rate-law primitive. It accepts exact glucose material version 1 and explicitly excludes PTS, proton symport and ATP-driven uptake. Caller-supplied FM02 definitions are rejected to prevent duplicate or conflicting D1 mechanisms.
+
+The canonical profile now supplies FM02 D1 plus the 15 curated FM06/FM10 catalytic capabilities. Nine other machinery capability definitions remain caller-supplied; total required capability definitions remain 25.
+
+**Still open:** the physical membrane-protein material and quantity that realizes D1, its actual capability instance/expression, and scheduler-supplied physical duration. A capability definition is not a functioning transporter.
