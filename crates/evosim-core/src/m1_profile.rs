@@ -12,8 +12,10 @@ use crate::{
         CatalyticCapabilityDefinition,
     },
     founder::M1BaselineRequirements,
-    identity::{CapabilityId, CatalogVersionId, ProfileId},
-    organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
+    identity::{CapabilityId, CatalogVersionId, MaterialDefinitionId, ProfileId, TransformationDefinitionId},
+    material::MaterialDefinitionReference,
+    organism::{FunctionalMachineryClass, InternalResourceType, StructureArchitecture, StructureKind},
+    quantity::MaterialQuantityBasis,
     pg_pathway::with_m1_d6_precursor_and_nadph_regeneration_pathways,
     m1_catalog::mreb_reference::MrebProfileBinding,
     profile::{
@@ -21,7 +23,12 @@ use crate::{
         ProfileDefinition, ProfileStructureDeclaration, TransformationDependency,
         TransformationRequirement,
     },
-    transformation::TransformationDefinition,
+    transformation::{
+        TransformationAccountingLocation, TransformationAccountingRule, TransformationAtpSpecification,
+        TransformationDefinition, TransformationFunctionalCategory, TransformationInputDisposition,
+        TransformationInputPort, TransformationKineticSpecification, TransformationOutputKind,
+        TransformationOutputPort,
+    },
 };
 
 #[derive(Debug, Default)]
@@ -47,6 +54,7 @@ pub enum M1FounderProfileBuildError {
     MissingMachineryCapability(FunctionalMachineryClass),
     MissingMrebProfileBinding,
     UnexpectedFm02Capability(CapabilityId),
+    UnexpectedD1Transformation(TransformationDefinitionId),
     UnexpectedFm06Capability(CapabilityId),
     UnexpectedFm10Capability(CapabilityId),
     CapabilityEvidenceNotExecutionReady(CapabilityId),
@@ -62,6 +70,8 @@ impl std::fmt::Display for M1FounderProfileBuildError {
                 write!(f, "M1 profile requires an evidence-backed capability for {class:?}"),
             Self::UnexpectedFm02Capability(id) =>
                 write!(f, "FM02 glucose acquisition is assembled from the canonical passive D1 definition; unexpected additional capability {id}"),
+            Self::UnexpectedD1Transformation(id) =>
+                write!(f, "D1 glucose uptake transformation {id} is assembled canonically by the M1 profile factory; caller-supplied duplicate is not allowed"),
             Self::UnexpectedFm06Capability(id) =>
                 write!(f, "FM06 constituent processing is assembled from the curated PG pathway; unexpected additional capability {id}"),
             Self::UnexpectedFm10Capability(id) =>
@@ -81,6 +91,45 @@ impl From<ProfileCatalogError> for M1FounderProfileBuildError {
     fn from(error: ProfileCatalogError) -> Self { Self::Profile(error) }
 }
 
+/// Canonical D1 material transfer: free glucose moves from the finite
+/// environmental patch stock into the organism's existing R6 pool unchanged.
+fn m1_d1_passive_glucose_transformation(profile: &ProfileId) -> TransformationDefinition {
+    let glucose = MaterialDefinitionReference::new(
+        MaterialDefinitionId::new("material:glucose")
+            .expect("canonical M1 glucose material identity"),
+        1,
+    ).expect("canonical M1 glucose material reference");
+    TransformationDefinition::new(
+        TransformationDefinitionId::new("mvs.glucose.selective_passive_uptake")
+            .expect("canonical M1 D1 transformation identity"),
+        1,
+        profile.clone(),
+        TransformationFunctionalCategory::AcquisitionAndRelease,
+        "Move compatible environmental free glucose into R6 by ATP-neutral passive/facilitated transport without chemical conversion.",
+        vec![TransformationInputPort::new(
+            "environment-glucose",
+            TransformationAccountingLocation::EnvironmentalMaterial,
+            glucose.clone(),
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationInputDisposition::Transferred,
+        ).expect("canonical M1 D1 environmental input port")],
+        vec![TransformationOutputPort::new(
+            "r6-glucose",
+            TransformationAccountingLocation::OrganismResourcePool(InternalResourceType::UsableCarbohydrates),
+            glucose,
+            MaterialQuantityBasis::AmountOfSubstance,
+            true,
+            TransformationOutputKind::TransferredMaterial,
+        ).expect("canonical M1 D1 R6 output port")],
+        vec![(CapabilityId::new("capability:d1-passive-glucose")
+            .expect("canonical M1 D1 capability identity"), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
+        TransformationAccountingRule::IdentityPreservingTransfer,
+        TransformationAtpSpecification::Neutral,
+    ).expect("canonical M1 D1 transformation definition")
+}
+
 /// Build the single canonical M1 profile catalog entry.
 ///
 /// The caller supplies every non-FM02/FM06/FM10 capability as a typed
@@ -98,6 +147,13 @@ pub fn build_m1_founder_profile_catalog(
 ) -> Result<ProfileCatalog, M1FounderProfileBuildError> {
     if inputs.mreb_profile_binding.is_none() {
         return Err(M1FounderProfileBuildError::MissingMrebProfileBinding);
+    }
+
+    let d1_transformation_id = TransformationDefinitionId::new(
+        "mvs.glucose.selective_passive_uptake",
+    ).expect("canonical M1 D1 transformation identity");
+    if inputs.transformations.iter().any(|definition| definition.id() == &d1_transformation_id) {
+        return Err(M1FounderProfileBuildError::UnexpectedD1Transformation(d1_transformation_id));
     }
 
     for capability in &inputs.transport_capabilities {
@@ -176,7 +232,10 @@ pub fn build_m1_founder_profile_catalog(
         )
     ).collect::<Result<Vec<_>, _>>()?);
 
-    let transformation_requirements = inputs.transformations.iter().map(|definition|
+    let d1_transformation = m1_d1_passive_glucose_transformation(&profile_id);
+    let mut transformations = inputs.transformations;
+    transformations.push(d1_transformation);
+    let transformation_requirements = transformations.iter().map(|definition|
         TransformationRequirement::new(definition.id().clone(), definition.version())
     ).collect::<Result<Vec<_>, _>>()?;
 
@@ -209,7 +268,7 @@ pub fn build_m1_founder_profile_catalog(
     )?
     .with_structure_declarations(structures)?
     .with_mreb_profile_binding(inputs.mreb_profile_binding.expect("validated above"))?
-    .with_transformations(inputs.transformations)?
+    .with_transformations(transformations)?
     .with_required_transformations(transformation_requirements)?
     .with_required_transformation_dependencies(inputs.transformation_dependencies)?;
 
