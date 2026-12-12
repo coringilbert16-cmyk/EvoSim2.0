@@ -170,3 +170,9 @@ The same builder creates the 32.8 fg nominal PG mass entry, allocates that exact
 The strict Founder initializer now checks that each actual structural inventory entry and the carrier total is covered by exactly one required range scoped to the selected profile and exact material ID/version. It checks quantity basis and interval membership. The range records remain accessible on the initialization result.
 
 **MReB remains unresolved.** The helper requires caller-supplied MReB composition and does not use the exploratory 716-equivalent cross-study calculation. The approved MReB reference still lacks a condition-matched scaffold fraction/organization, so the strict initializer correctly remains blocked until that evidence gate is resolved. These changes make the assignable structural quantities executable inputs; they do not claim a complete Founder or M1 pass.
+
+## 2026-12-12 — ATP reserve is now bound to the strict T0 initializer
+
+The provisional nominal ATP reserve is 2.10 × 10⁻¹⁸ mol (3.5 mM × 0.600 fL). `m1_provisional_founder_atp_reserve` constructs both the authoritative `AtpReserve` and a profile-scoped provisional `ConfigurationParameter` from the same amount. `M1FounderT0Inputs` now requires that parameter, and `initialize_m1_founder_t0` rejects it if it is optional, unresolved, scoped to another profile, or different from the ATP amount in the organism's existing resource state. The initialization result retains the parameter so the provenance is not discarded when the Founder is assembled.
+
+This binds the ATP starting estimate to actual state. It does not prove the ATP reserve can be regenerated, that startup precursor budgets close, or that the Founder is self-maintaining.
