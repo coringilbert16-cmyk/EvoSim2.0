@@ -972,7 +972,7 @@ impl D1EvaluationResult {
 /// Provisional, profile-scoped reversible facilitated-diffusion kinetics.
 /// The rate law uses the difference in fractional transporter occupancy:
 /// Vmax_specific × dry_mass × expression ×
-—/// (Cout/(Km+Cout) - Cin/(Km+Cin)). This is a symmetric reversible
+/// (Cout/(Km+Cout) - Cin/(Km+Cin)). This is a symmetric reversible
 /// Michaelis-Menten-style model assumption, not a fitted equation from the
 /// comparator studies. Its parameters retain separate evidence records.
 #[derive(Debug, Clone, PartialEq)]
@@ -1182,9 +1182,9 @@ impl std::fmt::Display for D1RateProposalError {
 }
 impl std::error::Error for D1RateProposalError {}
 
-/// A revision-pinned D1 proposal created only from an Eligible evaluation and
-/// an independently evidenced molar uptake amount. The amount is not inferred
-/// from a response-law label or a free-substrate gradient.
+/// A revision-pinned D1 proposal created only from an Eligible evaluation
+/// and either an independently evidenced amount or the explicit passive-rate
+/// calculation below. The response-law label alone never supplies kinetics.
 #[derive(Debug, Clone, PartialEq)]
 pub struct D1AcquisitionProposal {
     snapshot_id: SnapshotId,
@@ -1202,6 +1202,7 @@ pub struct D1AcquisitionProposal {
     material_version: u32,
     amount: EvidenceValue<AmountOfSubstanceMol>,
     elapsed_time_seconds: Option<TimeSeconds>,
+    rate_law: Option<D1PassiveFacilitatedRateLaw>,
 }
 
 impl D1AcquisitionProposal {
@@ -1267,6 +1268,7 @@ impl D1AcquisitionProposal {
             material_version,
             amount,
             elapsed_time_seconds: None,
+            rate_law: None,
         })
     }
 
@@ -1285,6 +1287,7 @@ impl D1AcquisitionProposal {
         let mut proposal = Self::from_evaluation(context, evaluation, amount)
             .map_err(D1RateProposalError::Proposal)?;
         proposal.elapsed_time_seconds = Some(duration);
+        proposal.rate_law = Some(kinetics.clone());
         Ok(proposal)
     }
 
@@ -1304,6 +1307,9 @@ impl D1AcquisitionProposal {
     pub fn amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.amount }
     pub const fn elapsed_time_seconds(&self) -> Option<TimeSeconds> {
         self.elapsed_time_seconds
+    }
+    pub fn rate_law(&self) -> Option<&D1PassiveFacilitatedRateLaw> {
+        self.rate_law.as_ref()
     }
 }
 
