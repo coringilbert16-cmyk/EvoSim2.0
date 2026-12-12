@@ -1,9 +1,9 @@
 //! Canonical M1 founder profile assembly.
 //!
 //! The factory composes the approved founder structure/machinery requirements
-//! and the curated FM06 PG precursor pathway. Other machinery definitions are
-//! supplied by the caller as exact, profile-scoped transport and/or catalytic
-//! capabilities with their associated transformation definitions. Nothing is
+//! and the curated FM06 PG precursor plus FM10 oxidative-PPP NADPH-supply
+//! pathways. Other machinery definitions are supplied by the caller as exact,
+//! profile-scoped transport and/or catalytic capabilities. Nothing is
 //! invented here: missing classes or unresolved evidence fail closed.
 
 use crate::{
@@ -11,7 +11,7 @@ use crate::{
     founder::M1BaselineRequirements,
     identity::{CapabilityId, CatalogVersionId, ProfileId},
     organism::{FunctionalMachineryClass, StructureArchitecture, StructureKind},
-    pg_pathway::with_m1_pg_precursor_pathways,
+    pg_pathway::with_m1_d6_precursor_and_nadph_regeneration_pathways,
     m1_catalog::mreb_reference::MrebProfileBinding,
     profile::{
         CapabilityRequirement, ProfileCatalog, ProfileCatalogError,
@@ -23,11 +23,11 @@ use crate::{
 
 #[derive(Debug, Default)]
 pub struct M1FounderProfileInputs {
-    /// Non-FM06 transport capabilities, each with execution-ready substrate
-    /// and response-law evidence.
+    /// Transport capabilities other than the curated FM06 PG and FM10 NADPH
+    /// pathway machinery, each with execution-ready substrate and response-law evidence.
     pub transport_capabilities: Vec<CapabilityRealizerDefinition>,
-    /// Non-FM06 catalytic capabilities. Their exact transformation definitions
-    /// must be included in `transformations`.
+    /// Catalytic capabilities other than the curated FM06 PG and FM10 NADPH
+    /// pathway machinery. Their exact transformation definitions must be included in `transformations`.
     pub catalytic_capabilities: Vec<CatalyticCapabilityDefinition>,
     /// Caller-supplied exact transformation definitions; all are made required
     /// by this M1 profile factory.
@@ -44,6 +44,7 @@ pub enum M1FounderProfileBuildError {
     MissingMachineryCapability(FunctionalMachineryClass),
     MissingMrebProfileBinding,
     UnexpectedFm06Capability(CapabilityId),
+    UnexpectedFm10Capability(CapabilityId),
     CapabilityEvidenceNotExecutionReady(CapabilityId),
     CatalyticEvidenceNotExecutionReady(CapabilityId),
     Profile(ProfileCatalogError),
@@ -57,6 +58,8 @@ impl std::fmt::Display for M1FounderProfileBuildError {
                 write!(f, "M1 profile requires an evidence-backed capability for {class:?}"),
             Self::UnexpectedFm06Capability(id) =>
                 write!(f, "FM06 constituent processing is assembled from the curated PG pathway; unexpected additional capability {id}"),
+            Self::UnexpectedFm10Capability(id) =>
+                write!(f, "FM10 nucleotide-cofactor supply is assembled from the curated oxidative PPP pathway; unexpected additional capability {id}"),
             Self::CapabilityEvidenceNotExecutionReady(id) =>
                 write!(f, "M1 transport capability {id} does not have approved or derived substrate and response-law evidence"),
             Self::CatalyticEvidenceNotExecutionReady(id) =>
@@ -96,6 +99,16 @@ pub fn build_m1_founder_profile_catalog(
                 capability.capability_id().clone(),
             ));
         }
+        if capability.machinery_class() == FunctionalMachineryClass::Fm10NucleotideCofactorSupply {
+            return Err(M1FounderProfileBuildError::UnexpectedFm10Capability(
+                capability.capability_id().clone(),
+            ));
+        }
+        if capability.machinery_class() == FunctionalMachineryClass::Fm10NucleotideCofactorSupply {
+            return Err(M1FounderProfileBuildError::UnexpectedFm10Capability(
+                capability.capability_id().clone(),
+            ));
+        }
         if !capability.accepted_substrates().is_execution_ready()
             || !capability.response_law().is_execution_ready()
         {
@@ -118,7 +131,9 @@ pub fn build_m1_founder_profile_catalog(
     }
 
     for required in M1BaselineRequirements::required_machinery_classes() {
-        if *required == FunctionalMachineryClass::Fm06ConstituentProcessing {
+        if *required == FunctionalMachineryClass::Fm06ConstituentProcessing
+            || *required == FunctionalMachineryClass::Fm10NucleotideCofactorSupply
+        {
             continue;
         }
         let has_transport = inputs.transport_capabilities.iter()
@@ -178,7 +193,7 @@ pub fn build_m1_founder_profile_catalog(
     .with_required_transformations(transformation_requirements)?
     .with_required_transformation_dependencies(inputs.transformation_dependencies)?;
 
-    let profile = with_m1_pg_precursor_pathways(profile)?;
+    let profile = with_m1_d6_precursor_and_nadph_regeneration_pathways(profile)?;
     Ok(ProfileCatalog::new(catalog_version, vec![profile])?)
 }
 
@@ -275,7 +290,8 @@ mod tests {
         let profile_id = ProfileId::new("profile:test:m1-founder").unwrap();
         let transport_capabilities = M1BaselineRequirements::required_machinery_classes().iter()
             .copied()
-            .filter(|class| *class != FunctionalMachineryClass::Fm06ConstituentProcessing)
+            .filter(|class| *class != FunctionalMachineryClass::Fm06ConstituentProcessing
+                && *class != FunctionalMachineryClass::Fm10NucleotideCofactorSupply)
             .enumerate()
             .map(|(index, class)| capability(&profile_id, index, class))
             .collect();
@@ -299,9 +315,9 @@ mod tests {
             M1BaselineRequirements::required_machinery_classes(),
         );
         assert_eq!(profile.structure_declarations().len(), 3);
-        assert_eq!(profile.catalytic_capabilities().len(), 11);
-        assert_eq!(profile.required_transformations().len(), 12);
-        assert_eq!(profile.required_capabilities().len(), 22);
+        assert_eq!(profile.catalytic_capabilities().len(), 15);
+        assert_eq!(profile.required_transformations().len(), 16);
+        assert_eq!(profile.required_capabilities().len(), 26);
         let mreb = profile.mreb_profile_binding().expect("exact MreB profile binding");
         let reference = mreb.resolve_exact(&profile_id, 1).unwrap();
         assert_eq!(reference.total_pool().molecules_per_cell(), 17_000);
