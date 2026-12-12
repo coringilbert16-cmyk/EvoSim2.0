@@ -211,6 +211,36 @@ pub fn build_m1_provisional_founder_structure_t0_inputs(
     })
 }
 
+/// Build the provisional structural T0 inputs and their matching profile-scoped
+/// parameter ranges together, so the selected catalog versions and values
+/// cannot drift between the two records. MReB remains caller-supplied.
+pub fn build_m1_provisional_founder_structural_t0_bundle(
+    material_catalog: &MaterialCatalog,
+    profile_id: ProfileId,
+    membrane_material_version: u32,
+    pg_material_version: u32,
+    carrier_material_version: u32,
+    mreb_composition: StructureComposition,
+) -> Result<
+    (M1FounderStructureT0Inputs, Vec<MaterialQuantityParameterRange>),
+    M1FounderBaselineBuildError,
+> {
+    let structural_inputs = build_m1_provisional_founder_structure_t0_inputs(
+        material_catalog,
+        membrane_material_version,
+        pg_material_version,
+        carrier_material_version,
+        mreb_composition,
+    )?;
+    let parameter_ranges = m1_provisional_founder_structural_parameter_ranges(
+        profile_id,
+        membrane_material_version,
+        pg_material_version,
+        carrier_material_version,
+    )?;
+    Ok((structural_inputs, parameter_ranges))
+}
+
 /// Construct the profile-scoped parameter ranges for the material quantities
 /// selected by the provisional first-run structural configuration. These are
 /// evidence-bearing bounds, not probability distributions or viability claims.
