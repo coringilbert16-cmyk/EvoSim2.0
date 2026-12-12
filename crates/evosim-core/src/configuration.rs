@@ -608,7 +608,7 @@ pub enum ParameterEvidence {
 }
 
 impl ParameterEvidence {
-    fn validate(&self) -> Result<(), ConfigurationError> {
+    pub fn validate(&self) -> Result<(), ConfigurationError> {
         let nonempty = |value: &str| !value.trim().is_empty();
         let valid = match self {
             Self::DirectMeasurement { method, conditions } =>
