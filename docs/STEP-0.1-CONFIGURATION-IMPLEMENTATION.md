@@ -64,7 +64,7 @@ The approved Step 7.2 requires canonical internal concentration storage in `mol/
 
 ## Explicit unresolved values preserved
 
-The test profile contains an unresolved initial glucose concentration with its unit, source, rationale and profile scope. It has no numerical value. This is deliberate: Step 7.11B.3P leaves the concentration and related initial quantities for coupled calibration. No default is substituted to make configuration construction appear complete.
+The generic test profile still contains an unresolved initial glucose concentration because Step 7.11B.3P leaves that profile's coupled calibration open. Separately, the user-approved M1 provisional environment configuration now materializes a 10 nM D-glucose scenario as finite exact-version stock in every 1 nL patch. That M1 scenario value does not resolve the generic test-profile parameter or establish D1 transport kinetics.
 
 ## Verification
 
