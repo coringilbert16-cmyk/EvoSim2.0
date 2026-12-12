@@ -441,29 +441,6 @@ mod tests {
         ).unwrap()
     }
 
-    fn mreb_range(profile_id: &ProfileId) -> MaterialQuantityParameterRange {
-        MaterialQuantityParameterRange::new(
-            ParameterId::new("parameter:test-mreb-scaffold").unwrap(),
-            MaterialDefinitionId::new("material:ecoli-k12-mreb-protein").unwrap(),
-            1,
-            MaterialQuantityInterval::new(
-                MaterialQuantity::Count(1),
-                MaterialQuantity::Count(1),
-            ).unwrap(),
-            ParameterProvenance::new(
-                "count",
-                "test:initializer-range-fixture",
-                "Synthetic fixture only; not an M1 biological quantity.",
-                profile_id.clone(),
-            ).unwrap(),
-            ParameterEvidence::ModelDerived {
-                derivation: "one synthetic test material entry".into(),
-                assumptions: "no biological parameter is inferred".into(),
-            },
-            true,
-        ).unwrap()
-    }
-
     fn structural_fixture(profile_id: &ProfileId) -> (
         crate::organism::OrganismStructureState,
         Vec<MaterialQuantityParameterRange>,
@@ -474,7 +451,7 @@ mod tests {
         let mreb = MaterialInventoryEntry::new(
             MaterialDefinitionId::new("material:ecoli-k12-mreb-protein").unwrap(),
             1,
-            MaterialQuantity::Count(1),
+            MaterialQuantity::Count(1_432),
         ).unwrap();
         let inputs = build_m1_provisional_founder_structure_t0_inputs(
             &catalog,
@@ -487,14 +464,13 @@ mod tests {
             &empty_material_state(),
             inputs,
         ).unwrap();
-        let mut ranges = m1_provisional_founder_structural_parameter_ranges(
+        let ranges = m1_provisional_founder_structural_parameter_ranges(
             profile_id.clone(),
             1,
             1,
             1,
             1,
         ).unwrap();
-        ranges.push(mreb_range(profile_id));
         (structures, ranges)
     }
 
