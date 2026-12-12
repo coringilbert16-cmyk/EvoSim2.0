@@ -2680,3 +2680,14 @@ The canonical M1 profile factory now supplies the approved FM02 passive-glucose 
 The canonical profile now supplies FM02 D1 plus the 15 curated FM06/FM10 catalytic capabilities. Nine other machinery capability definitions remain caller-supplied; total required capability definitions remain 25.
 
 **Still open:** the physical membrane-protein material and quantity that realizes D1, its actual capability instance/expression, and scheduler-supplied physical duration. A capability definition is not a functioning transporter.
+
+
+### Verification — exact head a614d6953f1d9410865a99796dea30e1549e7952
+
+CI run #48987430529 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 658 tests passed, zero failed
+- GUI production build and Playwright browser smoke
+
+Browser smoke confirms 721 authoritative SVG patches, tick 0→1, glucose/aspartate layers and exact glucose quantities; Founder count remains zero. This verifies the canonical D1 capability/profile binding, D6/oxPPP pathway composition and structural parameter contracts, not a production Founder or M1 viability.
