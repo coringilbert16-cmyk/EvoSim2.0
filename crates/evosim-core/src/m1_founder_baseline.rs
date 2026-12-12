@@ -714,7 +714,7 @@ mod tests {
         assert_eq!(bundle.atp_reserve.amount().value(), M1_FOUNDER_ATP_RESERVE_MOL);
         assert_eq!(
             bundle.atp_reserve_parameter.value().unwrap().value(),
-            bundle.atp_reserve.amount(),
+            bundle.atp_reserve.amount().value(),
         );
         assert_eq!(bundle.atp_reserve_parameter.provenance().profile_scope(), &profile_id);
         assert!(matches!(bundle.structural_inputs.mreb_composition, StructureComposition::Unresolved));
