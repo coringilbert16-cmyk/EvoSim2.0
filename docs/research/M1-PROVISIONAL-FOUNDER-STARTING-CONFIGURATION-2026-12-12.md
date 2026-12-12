@@ -57,16 +57,16 @@ The existing finite L-aspartate field is retained without modification: 2 nM in 
 - Across 721 patches: 7.21 × 10⁻¹⁵ mol total.
 - Sensitivity interval for the whole world: 3.605 × 10⁻¹⁵ to 1.442 × 10⁻¹⁴ mol.
 
-**Evidence:** freshwater studies report individual dissolved free sugars commonly in the low-nanomolar range; a freshwater lake study reports individual free saccharides typically around 5–50 nM, and a broader freshwater review reports glucose commonly around 5–20 nM. This is a freshwater comparator range, not a measurement from the exact synthetic lake represented by EvoSim.
+**Evidence:** freshwater measurements report total dissolved free monosaccharides from below 20 nM to 440 nM in a mesotrophic lake, with individual free monosaccharides commonly in the low-nanomolar to tens-of-nanomolar range in other freshwater datasets. Glucose is often one of the dominant free sugars, but these data do not establish a universal glucose-only concentration. The 10 nM glucose value is therefore an explicitly provisional first-run allocation within the observed low-concentration freshwater sugar pool, not a direct glucose measurement or a claim about the exact synthetic lake represented by EvoSim. The 5–20 nM sensitivity interval is an exploratory scenario bracket, not a measured glucose-specific confidence interval.
 
 Sources:
+- Bunte & Simon (1999), total dissolved free monosaccharides in Lake Constance: https://aslopubs.onlinelibrary.wiley.com/doi/10.4319/lo.1999.44.8.1862
+- Gremm & Kaplan (1997), dissolved free monosaccharides in freshwater streams: https://stroudcenter.org/publications/dissolved-carbohydrates-streamwater-determined-hplc-pulsed-amperometric-detection/
 - Jørgensen & Jensen (1994), freshwater dissolved free carbohydrates: https://academic.oup.com/femsec/article/14/1/79/569558
-- Review of low-molecular-weight compounds in lakes and oceans: https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2013.00324/full
-- Freshwater lake glucose concentrations and turnover: https://aslopubs.onlinelibrary.wiley.com/doi/abs/10.1002/lno.11360
 
 This field is a finite initial environmental stock. It is not continuously replenished. The world builder must materialize it as exact patch-owned glucose inventories with the configured phase and volume semantics; a concentration label alone is not an inventory.
 
-**Important D1 limitation:** the source concentration can now be assigned, but the approved passive/facilitated D1 realizer is not yet production-calibrated. The Zymomonas mobilis Glf evidence gives a passive-facilitator precedent, but its reported apparent glucose affinity is in the millimolar range, far above this nanomolar environment. Other high-affinity glucose systems found in the literature may be proton-coupled or otherwise energized and cannot be substituted for the approved ATP-neutral passive route. Therefore the environmental glucose field is resolved provisionally; production D1 flux is not.
+**Important D1 limitation:** the source concentration can now be assigned, but the approved passive/facilitated D1 realizer is not yet production-calibrated. The Zymomonas mobilis Glf evidence gives a passive-facilitator precedent, but its reported apparent glucose affinity is in the millimolar range, approximately 110,000–410,000 times higher than the 10 nM environmental concentration. A Glf-like carrier would therefore operate at only about 0.00024–0.00091% of its measured maximum rate under a simple Michaelis-Menten approximation at this concentration. Other high-affinity glucose systems found in the literature may be proton-coupled or otherwise energized and cannot be substituted for the approved ATP-neutral passive route. Therefore the environmental glucose field is resolved provisionally; production D1 flux is not.
 
 ## 3. Founder material and energy starting values
 
