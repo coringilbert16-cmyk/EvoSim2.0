@@ -574,7 +574,7 @@ pub fn with_m1_d6_precursor_and_nadph_regeneration_pathways(
             TransformationDefinitionId::new("mvs.pg.asd_aspartate_semialdehyde_dehydrogenase").unwrap(),
             1,
             "nadph",
-        )?,
+        ).expect("static D6 NADPH dependency"),
         TransformationDependency::new(
             TransformationDefinitionId::new("mvs.energy.gnd_6_phosphogluconate_dehydrogenase").unwrap(),
             1,
@@ -582,7 +582,7 @@ pub fn with_m1_d6_precursor_and_nadph_regeneration_pathways(
             TransformationDefinitionId::new("mvs.pg.dapb_htpa_reductase").unwrap(),
             1,
             "nadph",
-        )?,
+        ).expect("static D6 NADPH dependency"),
         TransformationDependency::new(
             TransformationDefinitionId::new("mvs.pg.glms_udp_glcnac_precursor").unwrap(),
             1,
@@ -590,7 +590,7 @@ pub fn with_m1_d6_precursor_and_nadph_regeneration_pathways(
             TransformationDefinitionId::new("mvs.pg.dapc_succinyl_dap_aminotransfer").unwrap(),
             1,
             "glutamate",
-        )?,
+        ).expect("static D6 glutamate dependency"),
     ]);
     profile.with_required_transformation_dependencies(dependencies)
 }
@@ -866,9 +866,9 @@ mod tests {
         ).unwrap();
         let profile = &catalog.profiles()[0];
         assert!(profile.required_transformation_dependencies().iter().any(|edge|
-            edge.producer().as_str() == "mvs.energy.zwf_glucose_6_phosphate_dehydrogenase"
+            edge.producer_id().as_str() == "mvs.energy.zwf_glucose_6_phosphate_dehydrogenase"
                 && edge.output_port_id() == "nadph"
-                && edge.consumer().as_str() == "mvs.pg.asd_aspartate_semialdehyde_dehydrogenase"
+                && edge.consumer_id().as_str() == "mvs.pg.asd_aspartate_semialdehyde_dehydrogenase"
                 && edge.input_port_id() == "nadph"
         ));
         assert!(profile.required_transformation_dependencies().iter().any(|edge|
