@@ -359,3 +359,153 @@ fn validate_m1_founder_structural_parameter_ranges(
     }
     Ok(())
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        configuration::{ParameterEvidence, ParameterProvenance},
+        identity::{CatalogVersionId, MaterialDefinitionId, ParameterId},
+        material::MaterialInventoryEntry,
+        m1_founder_baseline::{
+            build_m1_founder_structures_with_t0_inputs,
+            m1_provisional_founder_structural_parameter_ranges,
+            build_m1_provisional_founder_structure_t0_inputs,
+        },
+        organism::{
+            AcquiredMaterialContents, AcquiredMaterialInventory, AtpReserve,
+            InternalResourceType, OrganismResourceState, ResourcePoolContents,
+            ResourcePoolState,
+        },
+        quantity::{MaterialQuantity, MaterialQuantityInterval},
+    };
+
+    fn empty_material_state() -> OrganismMaterialState {
+        let pools = InternalResourceType::ALL.into_iter()
+            .map(|kind| ResourcePoolState::new(kind, ResourcePoolContents::ExplicitlyAbsent).unwrap())
+            .collect();
+        let resources = OrganismResourceState::new(
+            pools,
+            AtpReserve::new(crate::quantity::AmountOfSubstanceMol::new(0.0).unwrap()),
+        ).unwrap();
+        OrganismMaterialState::new(
+            resources,
+            AcquiredMaterialInventory::new(AcquiredMaterialContents::ExplicitlyAbsent).unwrap(),
+        ).unwrap()
+    }
+
+    fn mreb_range(profile_id: &ProfileId) -> MaterialQuantityParameterRange {
+        MaterialQuantityParameterRange::new(
+            ParameterId::new("parameter:test-mreb-scaffold").unwrap(),
+            MaterialDefinitionId::new("material:ecoli-k12-mreb-protein").unwrap(),
+            1,
+            MaterialQuantityInterval::new(
+                MaterialQuantity::Count(1),
+                MaterialQuantity::Count(1),
+            ).unwrap(),
+            ParameterProvenance::new(
+                "count",
+                "test:initializer-range-fixture",
+                "Synthetic fixture only; not an M1 biological quantity.",
+                profile_id.clone(),
+            ).unwrap(),
+            ParameterEvidence::ModelDerived {
+                derivation: "one synthetic test material entry".into(),
+                assumptions: "no biological parameter is inferred".into(),
+            },
+            true,
+        ).unwrap()
+    }
+
+    fn structural_fixture(profile_id: &ProfileId) -> (
+        crate::organism::OrganismStructureState,
+        Vec<MaterialQuantityParameterRange>,
+    ) {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            CatalogVersionId::new("catalog:m1-structural-range-test").unwrap(),
+        ).unwrap();
+        let mreb = MaterialInventoryEntry::new(
+            MaterialDefinitionId::new("material:ecoli-k12-mreb-protein").unwrap(),
+            1,
+            MaterialQuantity::Count(1),
+        ).unwrap();
+        let inputs = build_m1_provisional_founder_structure_t0_inputs(
+            &catalog,
+            1,
+            1,
+            1,
+            StructureComposition::Present(vec![mreb]),
+        ).unwrap();
+        let structures = build_m1_founder_structures_with_t0_inputs(
+            &empty_material_state(),
+            inputs,
+        ).unwrap();
+        let mut ranges = m1_provisional_founder_structural_parameter_ranges(
+            profile_id.clone(),
+            1,
+            1,
+            1,
+        ).unwrap();
+        ranges.push(mreb_range(profile_id));
+        (structures, ranges)
+    }
+
+    #[test]
+    fn initializer_range_gate_validates_every_actual_structural_and_carrier_entry() {
+        let profile_id = ProfileId::new("profile:m1-range-test").unwrap();
+        let (structures, ranges) = structural_fixture(&profile_id);
+        assert!(validate_m1_founder_structural_parameter_ranges(
+            &profile_id,
+            &ranges,
+            &structures,
+        ).is_ok());
+    }
+
+    #[test]
+    fn initializer_range_gate_rejects_an_omitted_structural_material_range() {
+        let profile_id = ProfileId::new("profile:m1-range-test").unwrap();
+        let (structures, mut ranges) = structural_fixture(&profile_id);
+        ranges.retain(|range| range.material_id().as_str() != "material:ecoli-k12-mreb-protein");
+        assert!(matches!(
+            validate_m1_founder_structural_parameter_ranges(
+                &profile_id,
+                &ranges,
+                &structures,
+            ),
+            Err(M1FounderInitializationError::MissingStructuralParameterRange(id))
+                if id.as_str() == "material:ecoli-k12-mreb-protein"
+        ));
+    }
+
+    #[test]
+    fn initializer_range_gate_rejects_a_different_profile_scope() {
+        let profile_id = ProfileId::new("profile:m1-range-test").unwrap();
+        let other_profile = ProfileId::new("profile:other").unwrap();
+        let (structures, mut ranges) = structural_fixture(&profile_id);
+        ranges[0] = MaterialQuantityParameterRange::new(
+            ranges[0].id().clone(),
+            ranges[0].material_id().clone(),
+            ranges[0].material_version(),
+            ranges[0].interval(),
+            ParameterProvenance::new(
+                ranges[0].provenance().unit_symbol(),
+                ranges[0].provenance().source(),
+                ranges[0].provenance().rationale(),
+                other_profile,
+            ).unwrap(),
+            ranges[0].evidence().clone(),
+            true,
+        ).unwrap();
+        assert!(matches!(
+            validate_m1_founder_structural_parameter_ranges(
+                &profile_id,
+                &ranges,
+                &structures,
+            ),
+            Err(M1FounderInitializationError::ParameterRange(
+                ConfigurationError::ProfileScopeMismatch
+            ))
+        ));
+    }
+}
