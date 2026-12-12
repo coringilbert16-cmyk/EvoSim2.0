@@ -87,7 +87,7 @@ The minimum source set cannot be finalized until the founder's aggregate protein
 
 ### Structures and lifecycle
 - PG precursor supply must cover UDP-GlcNAc, UDP-MurNAc, the approved stem/bridge chemistry and conserved undecaprenyl-carrier states. Carrier is conserved across exclusive states and cannot be consumed per repeat.
-- D-Asp bridge formation includes L-Asp-to-D-Asp conversion and ATP-dependent ligation; route-specific energy is not zero by assumption.
+- Historical alternative-profile D-Asp bridge formation would include L-Asp-to-D-Asp conversion and ATP-dependent ligation. This is not a first-profile M1 dependency after BCC145/AUD-126.
 - Membrane renewal requires a closed lipid synthesis and phospholipid assembly route; upstream FASII evidence does not by itself close downstream acyl-ACP processing and headgroup assembly.
 - D8 coordinates maintenance; each child operation owns its material, energy and structure effects under AUD-089. T0 seeding does not close post-T0 maintenance.
 
@@ -210,7 +210,7 @@ Adopt a selective hybrid amino-acid strategy for M1:
 - Do not assume all 20 proteinogenic amino acids must be supplied externally, and do not impose a universal Lactococcus auxotrophy list. Requirements must be derived from the actual selected machinery, structural chemistry and enabled biosynthesis routes.
 - Represent amino-acid demand and supply at an aggregate/coarse-grained level. Individual proteins, peptides or amino-acid molecules do not need to be spatially simulated to preserve the required material and transaction accounting.
 
-**Peptidoglycan dependency reminder:** the approved stem/bridge chemotype requires L-Ala, γ-D-Glu, L-Lys and D-Ala-D-Ala stem chemistry, plus a D-Asp bridge on L-Lys³. The D-Asp bridge precursor is produced from L-Asp by a supported racemization route and then ligated through the ATP-dependent AslA step; do not silently assume environmental D-Asp or zero energetic cost. GlcNAc/MurNAc sugar precursors are separate carbon/nitrogen-bearing precursor requirements, not amino acids.
+**Peptidoglycan dependency reminder (corrected 2026-12-12):** BCC145 selects mDAP at MurE for the first profile; BCC182 closes DapD–DapF succinylase participant identities/balances. The full stem/terminal configuration, bridge/crosslink architecture, modifications, source quantities and execution remain open. The old L-Lys³/D-Asp bridge/AslA requirement is an alternative-profile branch only, not first-profile demand. GlcNAc/MurNAc sugar precursors remain separate carbon/nitrogen-bearing precursor requirements.
 
 **Open closure work:** the exact amino-acid source species and amounts depend on the minimum founder machinery composition, PG precursor demand, selected biosynthesis routes and source transport realizers. Uptake energy, route stoichiometry, carbon/nitrogen/sulfur constituent balance, cofactors, provenance and AUD-089 transaction effects remain to be closed. T0 composite material may contain amino-acid-bearing constituents, but only valid enabled D5/D6 routes make a fraction usable; this does not create a founder-only post-T0 rule.
 
