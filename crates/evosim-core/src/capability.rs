@@ -786,7 +786,7 @@ impl ChemicalActivityGradientState {
                 return Err(CapabilityDefinitionError::ActivityUnitMismatch);
             }
             if let Some(value) = evidence.value() {
-                if !value.is_finite() || *value <= 0.0 {
+                if !value.is_finite() || *value < 0.0 {
                     return Err(CapabilityDefinitionError::InvalidChemicalActivity);
                 }
             }
@@ -1432,7 +1432,7 @@ impl std::fmt::Display for CapabilityDefinitionError {
             Self::ExternalInventoryAmountBasisMismatch => f.write_str("external substrate cannot be compared with aqueous stock unless both use amount-of-substance units"),
             Self::InternalSubstrateUnresolved => f.write_str("internal substrate requires execution-ready organism-owned cytosol amount and volume evidence"),
             Self::ActivityUnitMismatch => f.write_str("chemical activity evidence must be dimensionless"),
-            Self::InvalidChemicalActivity => f.write_str("chemical activity must be finite and positive"),
+            Self::InvalidChemicalActivity => f.write_str("chemical activity must be finite and nonnegative"),
         }
     }
 }
@@ -2735,4 +2735,54 @@ mod tests {
             Err(CapabilityDefinitionError::DuplicateSubstrate)
         );
     }
+    #[test]
+    fn d1_activity_gradient_accepts_zero_internal_activity_at_founder_startup() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let gradient = ChemicalActivityGradientState::new(
+            profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(1.0e-8),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(0.0),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+        ).unwrap();
+
+        assert_eq!(gradient.external_minus_internal(), Some(1.0e-8));
+        assert!(gradient.is_resolved());
+    }
+
+    #[test]
+    fn d1_activity_gradient_still_rejects_negative_activity() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            ChemicalActivityGradientState::new(
+                profile.clone(),
+                MaterialDefinitionId::new("material:glucose").unwrap(),
+                1,
+                EvidenceValue::new(
+                    ParameterStatus::Derived,
+                    Some(1.0e-8),
+                    provenance(&profile, "1"),
+                    &profile,
+                ).unwrap(),
+                EvidenceValue::new(
+                    ParameterStatus::Derived,
+                    Some(-1.0e-8),
+                    provenance(&profile, "1"),
+                    &profile,
+                ).unwrap(),
+            ).unwrap_err(),
+            CapabilityDefinitionError::InvalidChemicalActivity
+        );
+    }
+
 }
