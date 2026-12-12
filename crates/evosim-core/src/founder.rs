@@ -994,22 +994,46 @@ mod tests {
     }
 
     #[test]
-    fn integrated_profile_success_does_not_clear_unresolved_bootstrap_gate() {
-        let assessment = IntegratedFounderBatchAssessment {
-            baseline: FounderBatchAssessment {
-                reports: vec![FounderReadinessReport {
-                    organism_id: OrganismId::new("organism:founder").unwrap(),
-                    unresolved_domains: vec![
-                        FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility,
-                    ],
-                    blocked_requirements: Vec::new(),
-                }],
-            },
-            profile_results: vec![Ok(())],
+    fn successful_profile_validation_resolves_bootstrap_gate_but_not_source_evidence() {
+        let mut report = FounderReadinessReport {
+            organism_id: OrganismId::new("organism:founder").unwrap(),
+            unresolved_domains: vec![
+                FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility,
+                FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility,
+            ],
+            blocked_requirements: Vec::new(),
         };
 
-        assert_eq!(assessment.profile_results(), &[Ok(())]);
-        assert!(!assessment.is_publishable());
+        resolve_profile_bootstrap_gate(&mut report, &Ok(()));
+
+        assert_eq!(
+            report.status(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility),
+            FounderDomainStatus::Resolved,
+        );
+        assert_eq!(
+            report.status(FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility),
+            FounderDomainStatus::Unresolved,
+        );
+        assert!(!report.is_publishable());
+    }
+
+    #[test]
+    fn failed_profile_validation_keeps_bootstrap_gate_unresolved() {
+        let mut report = FounderReadinessReport {
+            organism_id: OrganismId::new("organism:founder").unwrap(),
+            unresolved_domains: vec![
+                FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility,
+            ],
+            blocked_requirements: Vec::new(),
+        };
+        let failure = Err(crate::founder_profile::FounderProfileError::ProfileVersionNotPinned);
+
+        resolve_profile_bootstrap_gate(&mut report, &failure);
+
+        assert_eq!(
+            report.status(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility),
+            FounderDomainStatus::Unresolved,
+        );
     }
 
 }
@@ -1949,7 +1973,7 @@ pub fn assess_founder_batch_integrated(
     profile_catalog: &crate::profile::ProfileCatalog,
     seeds: &[FounderSeedEnvelope],
 ) -> Result<IntegratedFounderBatchAssessment, FounderAssessmentError> {
-    let baseline = assess_founder_batch(
+    let mut baseline = assess_founder_batch(
         run,
         world,
         existing_occupancy,
@@ -1967,7 +1991,7 @@ pub fn assess_founder_batch_integrated(
             seeds,
         )?;
     }
-    let profile_results = seeds.iter().map(|seed| {
+    let profile_results: Vec<_> = seeds.iter().map(|seed| {
         match profile_version {
             Some(version) => crate::founder_profile::validate_founder_profile(
                 seed,
@@ -1981,5 +2005,25 @@ pub fn assess_founder_batch_integrated(
         }
     }).collect();
 
+    // Resolve the bootstrap/profile gate only from the actual integrated checks.
+    // Source provenance remains a separate blocker until its evidence is supplied.
+    for (report, profile_result) in baseline.reports.iter_mut().zip(&profile_results) {
+        resolve_profile_bootstrap_gate(report, profile_result);
+    }
+
     Ok(IntegratedFounderBatchAssessment { baseline, profile_results })
+}
+
+/// A successful exact-version profile check establishes requiredness and
+/// bootstrap compatibility for this seed. It does not establish scientific
+/// source provenance, which remains independently assessed.
+fn resolve_profile_bootstrap_gate(
+    report: &mut FounderReadinessReport,
+    profile_result: &Result<(), crate::founder_profile::FounderProfileError>,
+) {
+    if profile_result.is_ok() {
+        report.unresolved_domains.retain(|domain| {
+            *domain != FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility
+        });
+    }
 }
