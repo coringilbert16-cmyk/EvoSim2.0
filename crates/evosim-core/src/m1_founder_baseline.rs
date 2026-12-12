@@ -862,4 +862,45 @@ mod tests {
         ));
     }
 
+    #[test]
+    fn provisional_mreb_composition_uses_double_strand_count_and_exact_catalog_version() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            crate::identity::CatalogVersionId::new("catalog:m1-mreb-t0-test").unwrap(),
+        ).unwrap();
+        let composition = m1_provisional_founder_mreb_composition(&catalog, 1).unwrap();
+        let StructureComposition::Present(entries) = composition else {
+            panic!("provisional MReB composition is present");
+        };
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].material_id().as_str(), M1_FOUNDER_MREB_ID);
+        assert_eq!(entries[0].material_version(), 1);
+        assert_eq!(
+            entries[0].quantity(),
+            MaterialQuantity::Count(M1_FOUNDER_MREB_SCAFFOLD_EQUIVALENTS)
+        );
+        assert_eq!(M1_FOUNDER_MREB_SCAFFOLD_EQUIVALENTS, 1_432);
+        assert_eq!(M1_FOUNDER_MREB_SCAFFOLD_MIN, 938);
+        assert_eq!(M1_FOUNDER_MREB_SCAFFOLD_MAX, 1_974);
+        assert!(matches!(
+            m1_provisional_founder_mreb_composition(&catalog, 2),
+            Err(M1FounderBaselineBuildError::MaterialIdentityUnavailable { material_version: 2, .. })
+        ));
+    }
+
+    #[test]
+    fn provisional_structural_bundle_rejects_unresolved_mreb_composition() {
+        let catalog = crate::m1_catalog::build_m1_reference_material_catalog(
+            crate::identity::CatalogVersionId::new("catalog:m1-mreb-unresolved-test").unwrap(),
+        ).unwrap();
+        assert!(matches!(
+            build_m1_provisional_founder_structural_t0_bundle(
+                &catalog,
+                ProfileId::new("profile:m1-mreb-unresolved-test").unwrap(),
+                1, 1, 1,
+                StructureComposition::Unresolved,
+            ),
+            Err(M1FounderBaselineBuildError::MrebCompositionInvalid)
+        ));
+    }
+
 }
