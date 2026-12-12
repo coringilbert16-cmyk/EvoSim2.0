@@ -48,9 +48,9 @@ This is not a molecule-by-molecule cell model. It uses functional machinery clas
 
 The approved PG chemotype fixes a limited, explicit structural demand, but does not by itself finalize the whole founder amino-acid recipe.
 
-- The stem requires L-Ala, γ-D-Glu, L-Lys and D-Ala-D-Ala.
-- The bridge requires D-Asp attached to L-Lys³; the approved candidate path is L-Asp racemization followed by ATP-dependent AslA ligation.
-- The route must not assume that D-Ala, D-Glu or D-Asp are automatically available because the corresponding L-amino acid is supplied. Each stereochemical conversion or direct source requires an explicit supported realizer.
+- First-profile stem demand follows BCC145 mDAP at MurE; L-Lys³ is not selected. L-Ala and γ-D-Glu remain candidate stem precursors, while exact terminal chemistry remains open.
+- No first-profile D-Asp bridge or AslA ligation is selected. Retain the D-Asp/AslA route only as an alternative-profile branch.
+- The route must not assume that D-Ala or D-Glu are automatically available because the corresponding L-amino acid is supplied. Each selected stereochemical conversion or direct source requires an explicit supported realizer. D-Asp is not mDAP and is not a first-profile bridge demand.
 - D-Ala-D-Ala formation is a distinct precursor operation; its substrate and energetic accounting must be explicit.
 - Protein/machinery demand adds an aggregate composition requirement derived from the actual selected founder functional machinery. No exact amino-acid vector can be specified before that machinery set is bounded.
 - Therefore the external source set must cover only the actual founder demand not met by complete enabled internal routes. This is a finite defined set, not a universal 20-amino-acid recipe.
@@ -60,7 +60,7 @@ The approved PG chemotype fixes a limited, explicit structural demand, but does 
 Advance all connected gaps together, without prematurely completing one isolated pathway:
 
 1. **Founder demand contract:** bound the minimum functional machinery classes and their aggregate substrate/cofactor requirements. Do not select individual proteins or a strain genome as a shortcut.
-2. **PG precursor graph:** close sugar, stem, stereochemical conversion, D-Ala-D-Ala, D-Asp/AslA, carrier, translocation, polymerization and remodeling effects at a consistent coarse-grained level.
+2. **PG precursor graph:** close sugar, mDAP succinylase source/synthesis, remaining stem/terminal chemistry, carrier, translocation, polymerization/crosslinking and remodeling effects at a consistent coarse-grained level. D-Asp/AslA is alternative-profile only.
 3. **Membrane renewal graph:** select one coherent profile-compatible fatty-acid/phospholipid assembly and insertion route, or document why an alternative is required.
 4. **Carbon/energy integration:** preserve D1 transfer and D2 +2 net ATP boundary; close D3 lactate disposition; ensure precursor carbon branches, ATP and redox carriers do not double-count or appear freely.
 5. **N/P/S/amino-acid acquisition:** close source-specific D4 transport and D5 processing with source depletion, destination credit, constituent balance, transport energy and local availability.
@@ -72,7 +72,7 @@ Advance all connected gaps together, without prematurely completing one isolated
 
 - Minimum selected functional machinery set and aggregate amino-acid demand vector.
 - Exact amino-acid source identities, quantities, provenance, transporters and coupling.
-- Complete L/D stereochemical routes for PG precursors, D-Ala-D-Ala formation and D-Asp bridge ligation.
+- Complete selected L/D stereochemical routes for PG precursors and D-Ala-D-Ala formation, plus mDAP source/synthesis and downstream assembly. D-Asp bridge ligation is not selected for the first profile.
 - Full PG sugar precursor stoichiometry, carrier transitions, translocation, polymerization, crosslinking and hydrolase remodeling.
 - Coherent membrane fatty-acid, phospholipid headgroup, assembly, insertion and turnover route.
 - Exact nucleotide/cofactor species, regeneration routes and typed quantity bases.
