@@ -1917,6 +1917,24 @@ mod tests {
             ]).unwrap()
     }
 
+    fn internal_free_state(
+        profile: &ProfileId,
+        amount_mol: f64,
+        volume_m3: f64,
+    ) -> CompartmentFreeSubstrateState {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::InternalCytosol,
+            profile.clone(),
+            Some(MaterialDefinitionId::new("material:glucose").unwrap()),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(amount_mol).unwrap()),
+            Some(VolumeCubicMetre::new(volume_m3).unwrap()),
+            provenance(profile, "mol"),
+            provenance(profile, "m^3"),
+        ).unwrap()
+    }
+
     fn external_free_state(
         profile: &ProfileId,
         amount_mol: f64,
@@ -3224,8 +3242,8 @@ mod tests {
             &MaterialDefinitionId::new("material:glucose").unwrap(),
             1,
         ).unwrap();
-        let external = external_state_for_gradient(&profile, 1.0e-17, 1.0e-12);
-        let internal = internal_state_for_gradient(&profile, 0.0, 6.0e-19);
+        let external = external_free_state(&profile, 1.0e-17, 1.0e-12);
+        let internal = internal_free_state(&profile, 0.0, 6.0e-19);
         let free_substrate = FreeSubstrateGradientState::new(external, internal).unwrap();
         let activity = ChemicalActivityGradientState::new(
             profile.clone(),
