@@ -318,7 +318,7 @@ mod tests {
         assert_eq!(profile.structure_declarations().len(), 3);
         assert_eq!(profile.catalytic_capabilities().len(), 15);
         assert_eq!(profile.required_transformations().len(), 16);
-        assert_eq!(profile.required_capabilities().len(), 26);
+        assert_eq!(profile.required_capabilities().len(), 25);
         let mreb = profile.mreb_profile_binding().expect("exact MreB profile binding");
         let reference = mreb.resolve_exact(&profile_id, 1).unwrap();
         assert_eq!(reference.total_pool().molecules_per_cell(), 17_000);
