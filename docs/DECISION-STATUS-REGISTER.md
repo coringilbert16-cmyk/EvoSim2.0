@@ -2287,3 +2287,12 @@ The first candidate uses the Glf comparator (Km 4.1 mM; Vmax 75 nmol/min/mg dry 
 
 
 Exact-head CI run #48985908512 on f3273ded63a622f9c3fdf17fe4f31d27f8133b7a passed Rust formatting, Clippy with warnings denied, 651 workspace tests, WASM build/smoke, GUI production build and browser smoke. The browser confirms 721 actual world patches, glucose/aspartate rendering and zero Founder organisms. This is software verification only; it does not establish a production D1 capability or M1 viability.
+
+
+## 2026-12-12 D6 pathway composition update
+
+The canonical M1 profile factory now includes the 12-step Glm/mDAP PG-precursor pathway plus the four-step oxidative PPP NADPH-regeneration route: 16 transformations, 15 catalytic capability definitions (11 FM06 and four FM10), and 18 material handoffs. Exact cross-pathway links now supply Asd and DapB with NADPH and DapC with the L-glutamate coproduct of GlmS. The oxPPP steps have explicit profile-scoped capability definitions; the profile builder appends them without replacing caller-supplied transformations.
+
+This is identity/capability closure, not D6 runtime execution. Finite F6P, glutamine, acetyl-CoA, UTP, L-aspartate, pyruvate, succinyl-CoA and NADP+ source pools remain unassigned; Mg2+, PLP and Zn2+ cofactor quantities and enzyme abundance remain open. GlmU UTP supply/salvage and downstream PG assembly/carrier lifecycle are not closed. The 10 nM glucose/D1 uptake rate may limit NADPH supply severely.
+
+The earlier possible ATP double-debit concern is superseded: the existing runtime regression test confirms ATP material stoichiometry and the matching per-extent ATP effect debit the authoritative reserve once and credit ADP once. This is software accounting evidence only.
