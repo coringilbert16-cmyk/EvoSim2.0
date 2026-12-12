@@ -192,3 +192,30 @@ The identical-tip groups identified above were checked against pull-request hist
 The PR search is a reference check, not proof that every commit unique to a branch is present in the active implementation branch. Before deleting any candidate, compare its tip against the active implementation branch and confirm that all required changes are present there. Preserve GitHub's merged/closed PR records; deleting a branch must not delete or rewrite those records.
 
 **Stage 3 interim conclusion:** One duplicate-tip group is explicitly marked for preservation by its closed, unmerged PR and must remain untouched. The three Issue #88 branch aliases have merged PR references and are plausible retirement candidates, but this audit does not delete them. No branch was deleted, merged or force-updated.
+
+
+## 15. CI and contribution-workflow audit
+
+### Existing controls
+
+- CI runs on pushes to `main` and `implementation/**`, on pull requests, and by manual dispatch.
+- Rust checks include formatting, Clippy with warnings denied, and the full workspace test suite.
+- GUI checks include dependency installation, Playwright browser installation, TypeScript/Vite build, and browser smoke tests.
+- Both jobs preserve diagnostic logs as short-retention workflow artifacts.
+- The pre-commit hook formats Rust files and stages only Rust paths that were already staged before formatting.
+- The pull-request template requires decision IDs, board references, cross-artifact review and exact verification evidence.
+
+### Findings and recommended disposition
+
+1. **CI formatting is currently a mutating check.** The workflow runs `cargo fmt --all`, which can rewrite files in the runner and then pass. Prefer `cargo fmt --all -- --check` so CI reports formatting drift without repairing it invisibly. The pre-commit hook can remain the local auto-format mechanism.
+2. **The GUI has no npm lockfile.** `web/package-lock.json` is absent, so switching from `npm install` to `npm ci` is not currently valid. Reproducible dependency installation requires a deliberate lockfile decision and a committed lockfile; do not change the command alone.
+3. **The shell scripts intentionally collect all diagnostics.** Their current pattern records each command's exit status and uploads logs even on failure. Preserve this behavior if the workflow is edited; a blanket `set -e` would stop early and reduce diagnostic coverage.
+4. **The PR template is scientifically oriented.** For repository-only, documentation-only or administrative changes, add explicit `Not applicable — reason` entries rather than inventing scientific decision IDs or checking scientific artifacts as changed. A future template edit should make this path explicit while preserving the existing traceability gates for scientific/implementation changes.
+5. **The pre-commit hook is a formatter, not a verifier.** This is consistent with the CI recommendation above: local commits may auto-format, while CI should check the committed result without mutation.
+6. **No `.githooks/pre-push` hook was found at the audited path.** Do not infer that a pre-push hook is required; inspect repository configuration before adding one.
+
+### Stage 4 disposition
+
+The workflow is functional and already captures useful diagnostics. The safest immediate improvement is the non-mutating Rust formatting check. The missing npm lockfile means dependency reproducibility is a separate decision, not a one-line CI substitution. The PR-template N/A path is a small maintainability improvement, but should be implemented separately from scientific contract changes.
+
+No workflow, hook, package manifest, lockfile, or PR-template file was changed during this audit.
