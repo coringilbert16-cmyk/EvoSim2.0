@@ -2242,3 +2242,25 @@ The following distinctions are ESTABLISHED:
 This decision does not approve numerical bounds, distributions, a founder inventory, or universal biological optima. It does not override the existing environmental-configuration policy of universal physical validity only, nor does it authorize preferred biological operating ranges as hard environmental validation constraints.
 
 The detailed contract, safeguards and staged implementation requirements are in [Biological Parameter Ranges, Viability and Environmental Fit](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md). The authoritative tldraw board crosswalk remains to be synchronized; this repository record must not be represented as a completed board update.
+
+
+## 2026-12-12 — Provisional M1 Founder first-run configuration (EVO-M1-START-001)
+
+**Status: PROVISIONAL EXPERIMENTAL CONFIGURATION.** The user approved using defensible literature comparators and model-derived estimates to prepare and test one complete Founder candidate rather than waiting for exact M1-specific measurements. The user also approved examining the actual failure trace and changing the smallest causal input when the first attempt does not work.
+
+This authorizes a revisable first-run configuration, not universal biological constants and not arbitrary defaults. Every value must retain its evidence class, transfer limitation, assumptions and uncertainty. The first-run candidate is documented in [M1 Provisional Founder Starting Configuration v0.1](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md).
+
+Provisional candidate values include:
+- Freshwater glucose: 10 nM per 1 nL patch, with 5–20 nM sensitivity range.
+- ATP: 3.5 mM nominal, 2.4–3.5 mM active-state comparator range; amount derived from the estimated intracellular volume.
+- Membrane: 16.8 million coarse lipid equivalents; 67% PG headgroup comparator with the remainder retained as an unresolved other-lipid aggregate.
+- PG: 31.9 nm whole-wall comparator thickness at pH 7, with its preparation/chemotype limits; 37.5% cross-link index comparator; 22 fg nominal PG-associated component mass estimate.
+- MReB: approximately 716 single-protofilament contour-equivalent scaffold monomers derived from native E. coli polymer count/length and axial spacing, not the heterologous 50% polymerization result.
+- PG carrier: 150,000-equivalent whole-cell comparator as a low-confidence first-run hypothesis, with an explicit T0 available/engaged/recovery partition.
+- Wet PG mechanics: 3 MPa nominal tensile strength and 10 MPa nominal modulus, with cross-study sensitivity brackets and strong transfer limitations.
+
+The values are experimental inputs only. They do not alter the approved M1 phenotype, D1 passive uptake mechanism, D2 homolactic transformation, DapD→DapC→DapE→DapF route, ATP accounting, material conservation, or milestone boundaries. The heterologous MReB 50% assembled fraction remains rejected as an M1 transfer. The 150,000 carrier estimate and all other comparator values remain provisional, not universal defaults.
+
+This configuration does not close missing mechanisms: D1's passive-realizer law at the chosen freshwater glucose concentration, D3 lactate export, D4 aspartate uptake, finite D6 precursor/cofactor budget, D7 PG assembly lifecycle, production capability definitions/instances, genome/R10 carrier, finite acquired stock, or D8 damage/repair orchestration remain open. No M1 viability claim is made.
+
+**Board synchronization:** repository records are updated; live tldraw synchronization remains pending until the board can be read and edited. Do not claim the board is synchronized yet.
