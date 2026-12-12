@@ -340,3 +340,67 @@ PR #121 is limited to:
 - the pull-request template's explicit N/A path for administrative/documentation-only changes.
 
 No Rust source, GUI source, simulation behavior, scientific decision, renderer behavior, dependency manifests, or CI workflow changes are included. No additional cleanup work is proposed by this PR.
+
+
+## 22. Final reorganization follow-up — 2026-12-12
+
+### PR #121 disposition
+
+PR #121, **Repository organization: documentation audit**, was merged into `implementation/step-0-foundation` after the latest CI run on its exact head completed successfully:
+
+- GUI typecheck and build: passed.
+- Rust engine checks: passed.
+- Merged commit: `8f0a5e8f4e893c61fd33bd02a4c4d26b83d00300`.
+
+This supersedes the earlier interim status in section 16, which records a failed run from an earlier PR revision. The later failed formatting experiment was reverted before the final successful run; the merged PR does not change the CI workflow. PR #119 and PR #120 were not modified.
+
+### Refreshed branch disposition
+
+The current branch listing contains 96 branches. The active implementation branch now includes the PR #121 merge commit. Fresh comparisons show:
+
+| Branch | Commits ahead of active branch | Disposition |
+|---|---:|---|
+| `m1/issue-88-compose-source-catalog` | 0 | Merged PR #90; identical tip shared with #89/#91 aliases and already an ancestor of active branch. Retirement candidate. |
+| `m1/issue-88-multi-material-fields` | 0 | Merged PR #89; same shared tip and ancestry. Retirement candidate. |
+| `m1/issue-88-source-class-metadata` | 0 | Merged PR #91; same shared tip and ancestry. Retirement candidate. |
+| `chore/repository-reorganization` | 17 | PR #121 merged; its four-file change is now in active branch. Retirement candidate after confirming no remaining external use. |
+| `cleanup/repository-simplification` | 9 | Preserve: unique Rust module/test extraction and documentation commits remain to be reconciled. |
+| `feature/adaptive-resolution-foundation` | 6 | Preserve: unique resolution implementation/documentation commits remain. |
+| `integration/bcc183-bcc187-foundation` | 28 | Preserve: unique implementation and research commits remain. |
+| `implementation/bcc161-aggregate-native-effects-ledgers` | 7 | Preserve: unique changes to Rust library/runtime/transaction files remain. |
+| `implementation/bcc161-aggregate-partition-v1` | 75 | Preserve: substantial unique implementation history remains. |
+
+The previously identified `cleanup/pr3-documentation-salvage` and `implementation/bcc162-aggregate-chemical-effects` branches are no longer present in the refreshed branch listing. Their merged PR records (#75 and #38) remain.
+
+PR #3's December 4 preservation branches remain protected by the unmerged preservation warning. The two MReB fix branches remain because one is the head of open PR #120. PR #119 and #120 remain outside this cleanup.
+
+The repository currently reports no legacy branch protection flags and no repository rulesets in the accessible ruleset listing. However, external automation/reference dependencies cannot be exhaustively ruled out. More importantly, the available GitHub actions do not expose a branch deletion operation. No branch deletion or force update was performed.
+
+### Scripts, workflows, and generated-file audit
+
+The active tree has one workflow: `.github/workflows/ci.yml`. It is actively used for Rust and GUI checks. No stale or duplicate workflow was identified.
+
+The tracked scripts have identifiable callers or explicit standalone roles:
+
+- Root `evosim.ps1` delegates to `scripts/evosim.ps1`.
+- `START-CONTROL-CENTER.bat` invokes `scripts/start-control-center.ps1`.
+- `web/package.json` invokes `web/scripts/build-wasm.mjs`, `smoke-wasm.mjs`, and `browser-smoke.mjs` through its build and browser-test scripts.
+- `scripts/install-git-hooks.sh` is a standalone opt-in installer for the tracked `.githooks/pre-commit` hook.
+
+No tracked build output, WASM binary, dependency directory, or generated test artifact was found in the active tree. The ignore rules keep `target/`, `web/node_modules/`, `web/dist/`, `web/public/evosim_core.wasm`, local artifacts, and Python caches out of version control.
+
+Two existing workflow limitations were confirmed and intentionally left unchanged:
+- `web/package-lock.json` is absent, so CI's `npm install` cannot be replaced with `npm ci` without a separate lockfile decision.
+- CI's Rust formatting command remains the existing `cargo fmt --all`; changing its behavior would be a separate CI policy change. The earlier attempted change was fully reverted before PR #121 merged.
+
+No scripts, workflows, build configuration, dependency manifests, or generated files were deleted or modified in this audit.
+
+### Documentation consistency correction
+
+The Windows development guide previously claimed that sync refuses to run on a dirty working tree. That no longer matched either implementation: both the PowerShell workflow and the Electron Control Center preserve tracked and untracked edits in a Git stash, perform a fast-forward-only update, and restore the edits. The guide now describes the actual behavior and updates its acceptance checklist accordingly.
+
+### Final cleanup boundary
+
+PR #121 is merged. The scripts/workflows/generated-file audit found no safe deletion to make. Unique historical branches remain preserved. The only identified branch-retirement candidates are the three Issue #88 aliases and the merged repository-reorganization branch, but branch deletion is unavailable through the connected GitHub actions. The remaining divergent branches require further content reconciliation before any retirement decision.
+
+No M1/founder code, scientific decision, renderer behavior, or biological requirement was changed.
