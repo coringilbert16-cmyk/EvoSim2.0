@@ -1876,6 +1876,13 @@ mod tests {
     }
 
     fn patch_with_aqueous_glucose(quantity: MaterialQuantity) -> Patch {
+        patch_with_aqueous_glucose_and_volume(quantity, 2.0)
+    }
+
+    fn patch_with_aqueous_glucose_and_volume(
+        quantity: MaterialQuantity,
+        aqueous_volume_m3: f64,
+    ) -> Patch {
         use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes, PatchMaterialPhase};
         use crate::identity::PatchId;
         use crate::material::MaterialInventoryEntry;
@@ -1883,7 +1890,7 @@ mod tests {
 
         let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
         let inventory = MaterialInventoryEntry::new(glucose.clone(), 1, quantity).unwrap();
-        let aqueous_volume = VolumeCubicMetre::new(2.0).unwrap();
+        let aqueous_volume = VolumeCubicMetre::new(aqueous_volume_m3).unwrap();
         let phase_volumes = PatchPhaseVolumes::new(
             aqueous_volume,
             VolumeCubicMetre::new(0.0).unwrap(),
@@ -3165,6 +3172,128 @@ mod tests {
             ),
             Err(D1KineticError::ConcentrationGradientNotInward)
         );
+    }
+
+    #[test]
+    fn d1_rate_law_produces_snapshot_pinned_proposal_for_actual_10_nanomolar_environment() {
+        use crate::organism::{CytosolicFreeSubstrateContents, CytosolicFreeSubstrateEntry};
+        use crate::quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre};
+
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let (definition, instance) = d1_ready_definition_and_instance(&profile);
+        let patch = patch_with_aqueous_glucose_and_volume(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0e-17).unwrap()),
+            1.0e-12,
+        );
+        let snapshot = SnapshotId::new("snapshot:d1-10nm-rate").unwrap();
+        let organism_id = OrganismId::new("organism:m1-provisional").unwrap();
+        let external_state = external_free_state(&profile, 1.0e-17, 1.0e-12);
+        let external_source = PatchBoundExternalFreeSubstrate::new(
+            &patch,
+            snapshot.clone(),
+            external_state,
+        ).unwrap();
+
+        let cytosol_volume = VolumeCubicMetre::new(6.0e-19).unwrap();
+        let cytosol = OrganismCytosolState::new(
+            profile.clone(),
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(cytosol_volume),
+                provenance(&profile, "m^3"),
+                &profile,
+            ).unwrap(),
+            CytosolicFreeSubstrateContents::Present(vec![
+                CytosolicFreeSubstrateEntry::new(
+                    MaterialDefinitionId::new("material:glucose").unwrap(),
+                    1,
+                    EvidenceValue::new(
+                        ParameterStatus::Derived,
+                        Some(AmountOfSubstanceMol::new(0.0).unwrap()),
+                        provenance(&profile, "mol"),
+                        &profile,
+                    ).unwrap(),
+                    &profile,
+                ).unwrap(),
+            ]),
+        ).unwrap();
+        let internal_source = SnapshotBoundInternalFreeSubstrate::new(
+            organism_id.clone(),
+            &cytosol,
+            snapshot.clone(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+        ).unwrap();
+        let external = external_state_for_gradient(&profile, 1.0e-17, 1.0e-12);
+        let internal = internal_state_for_gradient(&profile, 0.0, 6.0e-19);
+        let free_substrate = FreeSubstrateGradientState::new(external, internal).unwrap();
+        let activity = ChemicalActivityGradientState::new(
+            profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(1.0e-8),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(0.0),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+        ).unwrap();
+        let membrane_area = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(AreaSquareMetre::new(5.0e-12).unwrap()),
+            provenance(&profile, "m^2"),
+            &profile,
+        ).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(),
+            definition.machinery_class(),
+            instance.host_structure().clone(),
+            FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        );
+        let context = D1EvaluationContext {
+            state_revision: &snapshot,
+            organism_id: &organism_id,
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &free_substrate,
+            external_source: Some(&external_source),
+            internal_source: Some(&internal_source),
+            chemical_activity: Some(&activity),
+            chemical_activity_interval: None,
+            membrane_area: Some(&membrane_area),
+            realizer: &realizer,
+        };
+        let evaluation = evaluate_d1(context);
+        assert_eq!(evaluation.status(), D1EvaluationStatus::Eligible);
+
+        let kinetics = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        let proposal = D1AcquisitionProposal::from_passive_facilitated_rate(
+            &context,
+            &evaluation,
+            &kinetics,
+            &dry_mass,
+            TimeSeconds::new(1.0).unwrap(),
+        ).unwrap();
+
+        let expected = 1.25e-3 * 2.0e-16 * (1.0e-5 / (4.1 + 1.0e-5));
+        assert!((proposal.amount().value().unwrap().value() - expected).abs() <= expected * 1.0e-12);
+        assert_eq!(proposal.elapsed_time_seconds(), Some(TimeSeconds::new(1.0).unwrap()));
+        assert_eq!(proposal.rate_law().unwrap().law_id(), "law:passive-facilitated-glucose");
+        assert_eq!(proposal.snapshot_id(), &snapshot);
+        assert_eq!(proposal.source_patch_id(), patch.id());
     }
 
 }
