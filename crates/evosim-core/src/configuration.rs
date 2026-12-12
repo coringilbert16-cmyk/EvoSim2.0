@@ -1312,6 +1312,9 @@ impl fmt::Display for ConfigurationError {
             Self::EmptyRationale => {
                 f.write_str("configuration parameter rationale must not be empty")
             }
+            Self::IncompleteParameterEvidence => {
+                f.write_str("parameter evidence record is incomplete")
+            }
             Self::UnitValueMismatch { declared, value } => write!(
                 f,
                 "declared unit {declared} does not match parameter value unit {value}"
