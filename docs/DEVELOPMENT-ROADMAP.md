@@ -2592,3 +2592,9 @@ The existing MaterialQuantityParameterRange now binds an exact material ID and c
 The four core inventory-binding regression tests passed in CI run #48982374096 at commit f128bb96499d2a7be1388f29d4ecf3d54dc79467 (Rust and GUI jobs). One additional zero-version regression test and a documentation comment were committed afterward; they are not yet verified on the current head.
 
 **Still open:** instantiate the M1 provisional ranges for the actual membrane/PG/MReB/carrier entries; pass and validate them in the strict Founder T0 initializer; compare required parameter IDs against a profile-owned declaration set; retain the realized parameter-value link with the run/Founder state; and add the coupled constraints that existing structure/ownership validators do not already cover. The required flag on an individual range is still declaration metadata and does not detect an omitted required range by itself.
+
+## 2026-12-12 — Materialize the provisional finite glucose field
+
+The canonical M1 environment configuration now includes both the approved finite L-aspartate source field and the provisional 10 nM D-glucose field. The glucose helper verifies exact catalog ID/version and ChEBI:4167 identity, converts the concentration using the configured 1.0 nL aqueous patch volume, and materializes one finite aqueous inventory in each of the 721 patches. The resulting world stock is 1.0e-17 mol per patch and 7.21e-15 mol total. The field is not replenished and does not enable D1 uptake.
+
+Tests were added for exact chemical identity, finite per-patch amounts, total stock and canonical configuration integration. This advances the environment T0 configuration; it does not initialize a Founder or demonstrate glucose uptake.
