@@ -121,3 +121,10 @@ The browser currently renders the 721-patch environment and reports organism cou
 - `docs/research/BALANCED-CLOSURE-CYCLE-109-T0-SEED-STOCK-TARGET-ALLOCATIONS.md`
 - `docs/research/BALANCED-CLOSURE-CYCLE-112-PROFILE-SEED-STOCK-QUANTITY-SUFFICIENCY.md`
 - `docs/research/M1-BROWSER-RUST-WASM-BRIDGE-2026-12-11.md`
+
+
+## 2026-12-12 correction — structural baseline conflict
+
+The earlier statement that the 8,000 MReB allocation is an accepted working baseline is superseded. BCC206 explicitly approves only the approximately 17,000-molecule total cellular reference pool and leaves scaffold incorporation unresolved. The current `m1_founder_baseline.rs` nevertheless seeds 8,000 molecules into the MReB-like cortical structure. This is a code-level conflict that must be corrected before production founder initialization; do not derive scaffold mass or resistance from the 8,000 value.
+
+The approved coarse MReB-like architecture remains part of the profile. The unresolved question is its positive scaffold material allocation and mechanical geometry. See the 2026-12-12 [project-intent cross-artifact audit](M1-PROJECT-INTENT-CROSS-ARTIFACT-AUDIT-2026-12-12.md).
