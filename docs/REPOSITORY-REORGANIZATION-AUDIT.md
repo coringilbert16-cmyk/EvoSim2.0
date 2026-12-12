@@ -142,3 +142,39 @@ The full branch list contains 105 branches after creating this audit branch (104
 - `m1/issue-88-compose-source-catalog`, `m1/issue-88-multi-material-fields`, and `m1/issue-88-source-class-metadata` share another head SHA.
 
 Identical tips prove the branch contents/history are identical at their current heads; they do not by themselves prove that deleting a branch is operationally safe. These names are recorded for later PR/reference checks. No branches were deleted.
+
+
+## 13. Documentation responsibility and overlap audit
+
+The current documentation set already has distinct primary responsibilities:
+
+| Document | Primary responsibility | Reorganization disposition |
+|---|---|---|
+| Root `README.md` | Public project overview, repository layout, quick start and brief status orientation | Keep concise; link to detailed authorities rather than reproducing their checklists. |
+| `docs/README.md` | Documentation navigation and authority map | Retain as the single documentation landing page. |
+| `docs/DECISION-STATUS-REGISTER.md` | Stable decision IDs and scientific/architectural status | Sole repository decision-status authority; do not create a parallel register. |
+| `docs/DEVELOPMENT-ROADMAP.md` | Task-level progress, milestone gates and verification evidence | Sole project-level implementation checklist. |
+| `docs/ADAPTIVE-RESOLUTION-FOUNDATION-PLAN.md` | Detailed plan and acceptance gates for adaptive-resolution work | Keep as a focused domain plan linked from the roadmap and guide. |
+| `docs/TRACEABILITY-AND-SYNCHRONIZATION.md` | Required update/reconciliation procedure across board, register, roadmap, contracts, code and tests | Keep as the process authority. |
+| `docs/ARCHITECTURE.md` | Software ownership boundaries and system-level architecture | Keep as the architecture overview; detailed contracts remain in their dedicated specifications. |
+| `docs/research/README.md` | Index of chronological research and audit records | Keep as the sole research archive index. |
+| `docs/REPOSITORY-CLEANUP.md` | Historical record of a previous structural cleanup | Preserve as history; do not repurpose as the current reorganization plan. |
+| `docs/REPOSITORY-REORGANIZATION-AUDIT.md` | Evidence and decisions for this repository-only reorganization | Keep as the current audit record. |
+
+### Findings
+
+1. The root README and `docs/README.md` necessarily overlap in explaining where to start and where the main authorities live. This is acceptable if the root README remains a short orientation and the documentation guide remains the detailed navigation map.
+2. The roadmap, decision register, traceability protocol and architecture document repeat some explanatory language about status and authority. The repetition is protective: each document explains how its own responsibility relates to the others. They are not competing authorities because their scopes are explicitly differentiated.
+3. The research archive index correctly identifies BCC records as historical evidence, not a second roadmap or decision register. Its size is a consequence of preserving the research record; do not delete or bulk-move these files to make the directory appear smaller.
+4. The prior cleanup record already documents a successful compact documentation landing page and research index. Repeating that consolidation would add churn without solving a demonstrated problem.
+5. The root README contains a brief implementation-status summary. Because that summary can become stale, it should remain deliberately short and point readers to the roadmap and adaptive-resolution plan for authoritative detail.
+
+### Minimal disposition
+
+- No scientific specification, decision register, roadmap, architecture contract, or research record needs to be moved or rewritten for repository organization.
+- Retain `docs/README.md` and `docs/research/README.md` as the only two navigation indexes for their respective scopes.
+- Keep the root README as a lightweight entry point; do not expand it into a second documentation guide.
+- Future documentation additions should be placed by responsibility and linked from the appropriate existing index. Do not create another general-purpose index.
+- Treat any proposed removal or relocation of a scientific document as a separate content/traceability review, not routine cleanup.
+
+**Stage 2 conclusion:** The documentation structure is already substantially consolidated. The safe action is to preserve its authority boundaries and improve only clearly stale or broken navigation when specifically verified. No scientific or M1/founder document was edited in this stage.
