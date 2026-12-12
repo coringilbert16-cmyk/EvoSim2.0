@@ -3141,7 +3141,7 @@ mod tests {
             AmountOfSubstanceMol::new(1.0e-17).unwrap(),
         ).unwrap();
 
-        assert_eq!(amount.value().unwrap().value(), AmountOfSubstanceMol::new(1.0e-17).unwrap());
+        assert_eq!(amount.value().unwrap().value(), 1.0e-17);
     }
 
     #[test]
