@@ -352,6 +352,50 @@ mod tests {
     }
 
     #[test]
+    fn complete_provisional_source_evidence_resolves_source_gate_only_after_profile_validation() {
+        let reference = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:estimated-stock").unwrap(), 1,
+        ).unwrap();
+        let record = FounderMaterialProvenance::new(
+            reference, FounderMaterialOrigin::AbioticCompositeStock,
+        ).with_source_evidence(FounderMaterialSourceEvidence::ProvisionalEstimate {
+            rationale: "Configurable initial T0 estimate".to_owned(),
+            uncertainty: "Uncalibrated provisional range".to_owned(),
+        });
+        let provenance = FounderSeedProvenance::new(
+            FounderSeedProvenanceContents::Present(vec![record]),
+        ).unwrap();
+        let mut report = FounderReadinessReport {
+            organism_id: OrganismId::new("organism:founder").unwrap(),
+            unresolved_domains: vec![
+                FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility,
+            ],
+            blocked_requirements: Vec::new(),
+        };
+
+        resolve_source_provenance_gate(
+            &mut report, &provenance,
+            &Ok::<(), crate::founder_profile::FounderProfileError>(()),
+        );
+        assert_eq!(
+            report.status(FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility),
+            FounderDomainStatus::Resolved,
+        );
+
+        report.unresolved_domains.push(
+            FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility,
+        );
+        resolve_source_provenance_gate(
+            &mut report, &provenance,
+            &Err(crate::founder_profile::FounderProfileError::ProfileVersionNotPinned),
+        );
+        assert_eq!(
+            report.status(FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility),
+            FounderDomainStatus::Unresolved,
+        );
+    }
+
+    #[test]
     fn aggregate_body_geometry_requires_exact_profile_version_and_known_membrane_pg_regions() {
         let organism = geometry_bound_organism();
         let profile_id = organism.information().profile_binding().unwrap().profile_id().clone();
