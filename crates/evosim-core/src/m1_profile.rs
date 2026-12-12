@@ -104,11 +104,6 @@ pub fn build_m1_founder_profile_catalog(
                 capability.capability_id().clone(),
             ));
         }
-        if capability.machinery_class() == FunctionalMachineryClass::Fm10NucleotideCofactorSupply {
-            return Err(M1FounderProfileBuildError::UnexpectedFm10Capability(
-                capability.capability_id().clone(),
-            ));
-        }
         if !capability.accepted_substrates().is_execution_ready()
             || !capability.response_law().is_execution_ready()
         {
@@ -120,6 +115,11 @@ pub fn build_m1_founder_profile_catalog(
     for capability in &inputs.catalytic_capabilities {
         if capability.machinery_class() == FunctionalMachineryClass::Fm06ConstituentProcessing {
             return Err(M1FounderProfileBuildError::UnexpectedFm06Capability(
+                capability.capability_id().clone(),
+            ));
+        }
+        if capability.machinery_class() == FunctionalMachineryClass::Fm10NucleotideCofactorSupply {
+            return Err(M1FounderProfileBuildError::UnexpectedFm10Capability(
                 capability.capability_id().clone(),
             ));
         }
