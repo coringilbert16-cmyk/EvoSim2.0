@@ -249,3 +249,19 @@ Each comparison reports the candidate branch is fully behind the active implemen
 The repository integration did not grant access to read branch-protection settings (GitHub returned 403 for the protection endpoint). Therefore branch protection cannot be confirmed from this audit connection. No branch deletion was attempted.
 
 **Disposition:** The three branches are content/history-retired candidates: their tips are merged into the active implementation history and have no unique commits. They can be removed only after an authorized repository administrator confirms there is no branch protection or external automation/reference dependency. The December 4 audit branches remain preserved because PR #3 is closed unmerged and explicitly carries a preserve-before-delete warning.
+
+
+## 18. Refreshed branch inventory and additional duplicate-tip warning
+
+A refreshed GitHub branch-list snapshot returned 96 branches (the count differs from the earlier 105-branch baseline snapshot; treat these as time-specific inventories rather than assuming the list is static). No branch in the returned list had GitHub's legacy `protected` flag set. This does not rule out repository rulesets, which this connection cannot inspect.
+
+The refreshed inventory identifies another identical-tip pair:
+
+- `fix/m1-mreb-unresolved-t0`
+- `fix/m1-structural-inventories-unresolved`
+
+Both point to the same commit. However, the first branch is the head of open draft PR #120, “Keep M1 MReB scaffold composition unresolved.” This PR is active M1/founder work and is explicitly outside this repository reorganization. **Preserve both branches and do not modify PR #120.** Identical tips do not justify retiring a branch while an open PR references it.
+
+The current branch snapshot also confirms that the Issue #88 aliases are unprotected according to the legacy branch flag, but repository ruleset access remains unavailable and no branch-deletion operation is available through the connected GitHub actions. No deletion was attempted.
+
+**Branch hygiene rule reaffirmed:** do not retire branches referenced by open PRs, closed-unmerged preservation work, or unresolved external dependencies. For merged aliases, require ancestry confirmation and an administrator-level ruleset check before retirement.
