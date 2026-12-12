@@ -1,6 +1,14 @@
 # M1 Founder T0 Structural Baseline (provisional)
 
-Status: architecture and geometry are retained; positive T0 membrane, PG and MReB material quantities and the PG carrier amount remain unresolved. No production founder material inventory is approved by this baseline.
+Status: architecture and geometry are retained. A user-approved provisional first-run parameter set now supplies evidence-bounded candidate values for membrane, PG, MReB, carrier and ATP (see the linked provisional configuration). These values are not yet bound into the strict production initializer and do not constitute a published Founder or M1 demonstration.
+
+## Provisional first-run values — 2026-12-12
+
+The earlier unresolved-only baseline is superseded for the purpose of preparing one experimental T0 candidate by [M1 Provisional Founder Starting Configuration v0.1](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md). That configuration records evidence, transfer limitations and uncertainty for each provisional value. It does not establish universal ranges or claim that the candidate is biologically calibrated.
+
+Key provisional values include a 16.8-million coarse-grained membrane lipid count with a PG-dominant headgroup estimate; 22 fg PG-associated component mass; 31.9 nm whole-wall comparator thickness; approximately 716 MReB scaffold contour-equivalent monomers derived from native E. coli filament observations; a 150,000-equivalent UndP/UndPP carrier pool; and an ATP reserve derived from 3.5 mM intracellular ATP and estimated intracellular volume. The MReB 50% heterologous polymerization figure is explicitly excluded.
+
+These values must be materialized through existing profile-owned inputs and validated against ownership, regional partition, quantity basis and bootstrap constraints before strict Founder initialization. The original evidence boundaries remain in force: no geometry-derived repair deficit, no invented lipid species, and no claim that a comparator is an M1 measurement.
 
 ## Scope
 
