@@ -96,3 +96,8 @@ The existing MaterialQuantityInterval represents ordered lower/upper bounds for 
 Do not duplicate this abstraction for organism configuration. Extend the existing parameter/provenance model where needed to retain parameter-specific units, profile scope, evidence class, uncertainty and a realized-value link. Other physical parameter domains may require their existing typed interval types rather than being forced into material-quantity intervals.
 
 Composition, regional allocation, geometry, material capacity and energy feasibility are coupled constraints; interval endpoints alone do not validate the combinations. Use established conservation and exact-sum rules, and leave unapproved dependency laws unresolved. The governing design and implementation sequence are in [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md).
+
+
+### First implementation increment — typed material parameter ranges
+
+The configuration layer now has a profile-scoped `MaterialQuantityParameterRange` that wraps the existing `MaterialQuantityInterval`; it does not create a second material interval type. Its evidence metadata distinguishes measurement, comparator, model derivation and provisional estimate. Unit/basis and evidence completeness are validated, and concrete material values can be checked against the configured bounds. This is configuration validation only: it neither samples a value nor proves viability. Joint composition, PG regional, geometry, scaffold and energy constraints are not yet implemented by this type.
