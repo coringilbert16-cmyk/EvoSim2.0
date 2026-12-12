@@ -187,8 +187,8 @@ pub fn m1_founder_body_geometry(
     )?)
 }
 
-/// Literature-bounded reusable UndP/UndPP carrier pool for the E. coli
-/// reference founder. The T0 initialization convention starts the complete
+/// Provisional whole-cell E. coli UndP/UndPP carrier estimate used as a
+/// reference extrapolation for the synthetic founder; applicability remains open. The T0 initialization convention starts the complete
 /// carrier pool in the available state; engaged and recycling states begin at
 /// zero because no PG synthesis transaction is active at the initial tick.
 /// The coarse-grained identity does not distinguish phosphorylation state.

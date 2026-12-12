@@ -154,11 +154,9 @@ The founder may be rendered with these explicitly estimated finite structural qu
 - “Role of Membrane Fluidity in Pressure Resistance of Escherichia coli NCTC 8164” (2002), temperature-dependent fatty-acid table. https://pmc.ncbi.nlm.nih.gov/articles/PMC134404/
 
 
-## 2026-12-12 correction — MReB scaffold allocation
+## 2026-12-12 decision history — MReB scaffold allocation
 
-The 8,000-molecule MReB cortical-assembly allocation described above is **superseded and must not be treated as an accepted positive scaffold inventory**. BCC206 approves approximately 17,000 total cellular E. coli K-12 MreB molecules as a profile-scoped reference, but explicitly leaves the scaffold-incorporated fraction unresolved. Total abundance cannot be assigned wholesale or partially to the scaffold without evidence.
-
-The current source builder still assigns 8,000 molecules to the internal assembly. That is a code/documentation conflict and must be reconciled before the founder can pass strict initialization. The coarse MreB-like architecture remains approved; its positive constituent inventory, filament geometry and mechanical resistance do not.
+The former 8,000-molecule MReB cortical-assembly allocation is superseded and was not supported by the admitted evidence. BCC206 approves approximately 17,000 total cellular E. coli K-12 MreB molecules as a profile-scoped reference, but explicitly leaves the scaffold-incorporated fraction unresolved. Total abundance cannot be assigned wholesale or partially to the scaffold without evidence. The implementation correction below removes the former code allocation and retains unresolved composition.
 
 
 ## 2026-12-12 implementation correction — unresolved MReB T0 composition
