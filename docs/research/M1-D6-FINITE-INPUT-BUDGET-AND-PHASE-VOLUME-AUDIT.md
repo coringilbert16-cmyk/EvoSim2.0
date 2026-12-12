@@ -338,3 +338,10 @@ The environmental source ledger alone is not the complete finite-input budget. B
 The M1 production catalog now includes current chemistry components from Glm, glucose phosphorylation, oxPPP, DAP common spine, mDAP succinylase and cofactor candidates. It does not yet include all MurA/B, MurC–F, MraY/MurG, carrier, lipid I/II, membrane assembly or D8 remodeling species. Candidate parent records in the identity register remain non-executable until exact ionic/protonation convention, stereochemistry, formula/charge balance and profile ownership are pinned.
 
 **Do not expand this into a molecule-by-molecule inventory of all possible cell chemistry.** The M1 manifest should cover only dependencies of the selected FM/D1–D8 route and its first feasible maintenance target. Unselected branches, universal amino-acid recipes, genome replication, D9/D10 and unrelated metabolic modes remain outside the minimum.
+
+
+## 2026-12-12 update — glucose source now materialized; D6 budget remains open
+
+The provisional 10 nM D-glucose scenario is now present as finite exact-version environmental stock in all 721 patches (1.0e-17 mol per 1 nL patch; 7.21e-15 mol total) and is visible in the authoritative renderer. The D1 passive-facilitated rate-law primitive now predicts approximately 0.37 glucose molecules/s at the nominal 200 fg dry mass and 10 nM external glucose under the selected Glf comparator. The simulation clock still has no physical tick duration, and no production D1 capability instance is configured.
+
+This resolves only the environmental glucose *starting-stock* field. It does not close the D6 input budget. D6 still lacks production-owned finite intracellular/accessible quantities and execution for L-aspartate (environmental presence does not supply D4 uptake), L-glutamate, pyruvate, succinyl-CoA, NADP+/NADPH, ATP allocation, Mg2+, PLP and Zn2+. The oxPPP route remains a defined NADPH regeneration candidate, not a production executable path with a closed glucose/ATP budget. The PG assembly/carrier lifecycle remains separate from mDAP synthesis. No hidden source, replenishment or free cofactor is introduced by the glucose field.
