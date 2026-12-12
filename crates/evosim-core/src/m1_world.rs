@@ -1,7 +1,8 @@
 //! Production construction of the first M1 finite reference environment.
 //!
-//! The approved synthetic L-aspartate field is materialized as exact-version,
-//! finite patch inventories. Construction applies the approved initial-MVS
+//! The approved synthetic L-aspartate field and provisional 10 nM glucose
+//! scenario are materialized as exact-version, finite patch inventories by the
+//! M1 environment-configuration wrapper. Construction applies the approved initial-MVS
 //! temperature, pH and pressure uniformly, and enforcing the approved closed
 //! finite-world boundary. World identity and catalog-resolved chemical
 //! identity/version remain explicit; no catalog or material-version default
@@ -364,7 +365,12 @@ pub fn m1_reference_glucose_material_field(
     )
 }
 
-/// Build the approved 721-patch, one-layer M1 reference world.
+/// Build the aspartate-only compatibility form of the 721-patch M1 world.
+///
+/// Production M1 environment configurations should use
+/// `build_m1_reference_world_with_material_fields` with both the approved
+/// aspartate field and the provisional glucose field. This compatibility
+/// helper does not include glucose.
 ///
 /// Applies the approved initial-MVS conditions (20 °C, pH 7.2, 101.325 kPa)
 /// uniformly to every patch. The approved `Closed` boundary is enforced by
