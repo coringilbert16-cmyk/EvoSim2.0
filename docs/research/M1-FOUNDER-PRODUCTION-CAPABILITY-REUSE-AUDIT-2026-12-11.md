@@ -162,3 +162,14 @@ Therefore the immediate D1 design should not assume that merely adding a peripla
 2. **Explicit periplasm:** extend the existing ownership/inventory/transaction model so periplasmic glucose is a real owner/location, then model passive porin entry and PTS inner-membrane group translocation as separate operations. This is more detailed and requires a deliberate extension of material ownership and rendering, not just topology metadata.
 
 The current architecture supports representing compartment relationships but does not yet implement option 2's material accounting. No periplasm inventory or new compartment transaction layer has been added.
+
+
+## 2026-12-12 correction — D1 mechanism
+
+**Supersedes the preceding “Biological mechanism check — glucose entry in E. coli K-12” recommendation.** That section incorrectly treated E. coli K-12 as the M1 organism blueprint and recommended PTS. This conflicts with the approved M1 reference profile and D1 contract.
+
+The approved M1 organism is a synthetic monoderm, lactic-acid-bacterium-like heterotroph, not an E. coli reconstruction (AUD-117/AUD-119). D1 remains selective passive/facilitated whole-glucose transfer down an inward free-glucose activity gradient, with no conversion and zero direct ATP effect (BCC55/BCC57/BCC76). PTS, proton-coupled uptake or gradient-building transport are not approved substitutes.
+
+Glf from *Zymomonas mobilis* is a mechanism/calibration precedent only (BCC56), not an adopted transporter or organism. The exact M1 passive realizer traits and response law remain unresolved. D2 remains a separate aggregate homolactic transformation. Do not alter either approved boundary without explicit user approval.
+
+The audit's earlier finding that the current D1 commit path requires run-pinned definitions and that its fixture parameters are not production values remains valid.
