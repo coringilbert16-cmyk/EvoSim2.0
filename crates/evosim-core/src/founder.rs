@@ -1,10 +1,10 @@
 //! Founder seed envelopes and non-publishing initialization assessment.
 //!
 //! This module composes the available aggregate founder-state domains and
-//! validates identity/spatial staging, but deliberately stops before
-//! publication. Acquired-material provenance, profile-requiredness and
-//! bootstrap feasibility remain unresolved; local state completeness is not
-//! proof of a viable or publishable M1 founder.
+//! validates identity/spatial staging before publication. The integrated
+//! assessment resolves profile and source-evidence gates only from explicit
+//! exact-version checks; the baseline-only assessment intentionally leaves
+//! those gates unresolved.
 
 use std::collections::{HashMap, HashSet};
 
@@ -326,6 +326,73 @@ mod tests {
         let catalog_version = CatalogVersionId::new("catalog:t0-machinery-readiness").unwrap();
         let catalog = ProfileCatalog::new(catalog_version.clone(), vec![profile]).unwrap();
         (envelope, catalog, catalog_version, 1)
+    }
+
+    #[test]
+    fn provisional_material_source_evidence_is_explicit_and_requires_rationale_and_uncertainty() {
+        let reference = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:estimated-stock").unwrap(), 1,
+        ).unwrap();
+        let unspecified = FounderMaterialProvenance::new(
+            reference.clone(), FounderMaterialOrigin::AbioticCompositeStock,
+        );
+        assert!(!unspecified.has_usable_source_evidence());
+
+        let estimated = FounderMaterialProvenance::new(
+            reference, FounderMaterialOrigin::AbioticCompositeStock,
+        ).with_source_evidence(FounderMaterialSourceEvidence::ProvisionalEstimate {
+            rationale: "Initial configurable T0 estimate pending calibration".to_owned(),
+            uncertainty: "Broad provisional range; not an experimental measurement".to_owned(),
+        });
+        assert!(estimated.has_usable_source_evidence());
+        assert!(matches!(
+            estimated.source_evidence(),
+            Some(FounderMaterialSourceEvidence::ProvisionalEstimate { .. })
+        ));
+    }
+
+    #[test]
+    fn complete_provisional_source_evidence_resolves_source_gate_only_after_profile_validation() {
+        let reference = MaterialDefinitionReference::new(
+            MaterialDefinitionId::new("material:estimated-stock").unwrap(), 1,
+        ).unwrap();
+        let record = FounderMaterialProvenance::new(
+            reference, FounderMaterialOrigin::AbioticCompositeStock,
+        ).with_source_evidence(FounderMaterialSourceEvidence::ProvisionalEstimate {
+            rationale: "Configurable initial T0 estimate".to_owned(),
+            uncertainty: "Uncalibrated provisional range".to_owned(),
+        });
+        let provenance = FounderSeedProvenance::new(
+            FounderSeedProvenanceContents::Present(vec![record]),
+        ).unwrap();
+        let mut report = FounderReadinessReport {
+            organism_id: OrganismId::new("organism:founder").unwrap(),
+            unresolved_domains: vec![
+                FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility,
+            ],
+            blocked_requirements: Vec::new(),
+        };
+
+        resolve_source_provenance_gate(
+            &mut report, &provenance,
+            &Ok::<(), crate::founder_profile::FounderProfileError>(()),
+        );
+        assert_eq!(
+            report.status(FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility),
+            FounderDomainStatus::Resolved,
+        );
+
+        report.unresolved_domains.push(
+            FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility,
+        );
+        resolve_source_provenance_gate(
+            &mut report, &provenance,
+            &Err(crate::founder_profile::FounderProfileError::ProfileVersionNotPinned),
+        );
+        assert_eq!(
+            report.status(FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility),
+            FounderDomainStatus::Unresolved,
+        );
     }
 
     #[test]
@@ -994,22 +1061,46 @@ mod tests {
     }
 
     #[test]
-    fn integrated_profile_success_does_not_clear_unresolved_bootstrap_gate() {
-        let assessment = IntegratedFounderBatchAssessment {
-            baseline: FounderBatchAssessment {
-                reports: vec![FounderReadinessReport {
-                    organism_id: OrganismId::new("organism:founder").unwrap(),
-                    unresolved_domains: vec![
-                        FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility,
-                    ],
-                    blocked_requirements: Vec::new(),
-                }],
-            },
-            profile_results: vec![Ok(())],
+    fn successful_profile_validation_resolves_bootstrap_gate_but_not_source_evidence() {
+        let mut report = FounderReadinessReport {
+            organism_id: OrganismId::new("organism:founder").unwrap(),
+            unresolved_domains: vec![
+                FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility,
+                FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility,
+            ],
+            blocked_requirements: Vec::new(),
         };
 
-        assert_eq!(assessment.profile_results(), &[Ok(())]);
-        assert!(!assessment.is_publishable());
+        resolve_profile_bootstrap_gate(&mut report, &Ok(()));
+
+        assert_eq!(
+            report.status(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility),
+            FounderDomainStatus::Resolved,
+        );
+        assert_eq!(
+            report.status(FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility),
+            FounderDomainStatus::Unresolved,
+        );
+        assert!(!report.is_publishable());
+    }
+
+    #[test]
+    fn failed_profile_validation_keeps_bootstrap_gate_unresolved() {
+        let mut report = FounderReadinessReport {
+            organism_id: OrganismId::new("organism:founder").unwrap(),
+            unresolved_domains: vec![
+                FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility,
+            ],
+            blocked_requirements: Vec::new(),
+        };
+        let failure = Err(crate::founder_profile::FounderProfileError::ProfileVersionNotPinned);
+
+        resolve_profile_bootstrap_gate(&mut report, &failure);
+
+        assert_eq!(
+            report.status(FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility),
+            FounderDomainStatus::Unresolved,
+        );
     }
 
 }
@@ -1271,10 +1362,30 @@ pub enum FounderMaterialOrigin {
     AbioticCompositeStock,
 }
 
+/// Explicit basis for a material's source classification. Provisional estimates
+/// are acceptable for an initial founder, but remain visibly distinguishable
+/// from established source records.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FounderMaterialSourceEvidence {
+    Established { basis: String },
+    ProvisionalEstimate { rationale: String, uncertainty: String },
+}
+
+impl FounderMaterialSourceEvidence {
+    fn is_usable(&self) -> bool {
+        match self {
+            Self::Established { basis } => !basis.trim().is_empty(),
+            Self::ProvisionalEstimate { rationale, uncertainty } =>
+                !rationale.trim().is_empty() && !uncertainty.trim().is_empty(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FounderMaterialProvenance {
     reference: MaterialDefinitionReference,
     origin: FounderMaterialOrigin,
+    source_evidence: Option<FounderMaterialSourceEvidence>,
 }
 
 impl FounderMaterialProvenance {
@@ -1282,7 +1393,23 @@ impl FounderMaterialProvenance {
         reference: MaterialDefinitionReference,
         origin: FounderMaterialOrigin,
     ) -> Self {
-        Self { reference, origin }
+        Self { reference, origin, source_evidence: None }
+    }
+
+    pub fn with_source_evidence(
+        mut self,
+        evidence: FounderMaterialSourceEvidence,
+    ) -> Self {
+        self.source_evidence = Some(evidence);
+        self
+    }
+
+    pub fn has_usable_source_evidence(&self) -> bool {
+        self.source_evidence.as_ref().is_some_and(FounderMaterialSourceEvidence::is_usable)
+    }
+
+    pub fn source_evidence(&self) -> Option<&FounderMaterialSourceEvidence> {
+        self.source_evidence.as_ref()
     }
 
     pub fn reference(&self) -> &MaterialDefinitionReference {
@@ -1909,10 +2036,11 @@ fn validate_profile_target_demand_material_references(
     Ok(())
 }
 
-/// Integrated pre-publication assessment that evaluates the M1 baseline and
-/// exact run-pinned genome/profile/capability compatibility for the same
-/// founder batch. This closes a validation-integration gap without claiming
-/// that unresolved bootstrap feasibility or source evidence is satisfied.
+/// Integrated pre-publication assessment that evaluates the M1 baseline,
+/// exact run-pinned genome/profile/capability compatibility, and explicit
+/// material-source evidence for the same founder batch. Provisional source
+/// estimates may satisfy the evidence gate when their rationale and
+/// uncertainty are recorded; this assessment still does not publish founders.
 #[derive(Debug, Clone, PartialEq)]
 pub struct IntegratedFounderBatchAssessment {
     baseline: FounderBatchAssessment,
@@ -1949,7 +2077,7 @@ pub fn assess_founder_batch_integrated(
     profile_catalog: &crate::profile::ProfileCatalog,
     seeds: &[FounderSeedEnvelope],
 ) -> Result<IntegratedFounderBatchAssessment, FounderAssessmentError> {
-    let baseline = assess_founder_batch(
+    let mut baseline = assess_founder_batch(
         run,
         world,
         existing_occupancy,
@@ -1967,7 +2095,7 @@ pub fn assess_founder_batch_integrated(
             seeds,
         )?;
     }
-    let profile_results = seeds.iter().map(|seed| {
+    let profile_results: Vec<_> = seeds.iter().map(|seed| {
         match profile_version {
             Some(version) => crate::founder_profile::validate_founder_profile(
                 seed,
@@ -1981,5 +2109,50 @@ pub fn assess_founder_batch_integrated(
         }
     }).collect();
 
+    // Resolve each gate only from its own evidence: exact profile validation
+    // for bootstrap compatibility, and complete source records plus that same
+    // validation for source/profile compatibility.
+    for ((report, profile_result), seed) in baseline.reports.iter_mut()
+        .zip(&profile_results)
+        .zip(seeds)
+    {
+        resolve_profile_bootstrap_gate(report, profile_result);
+        resolve_source_provenance_gate(report, seed.provenance(), profile_result);
+    }
+
     Ok(IntegratedFounderBatchAssessment { baseline, profile_results })
+}
+
+/// A successful exact-version profile check establishes requiredness and
+/// bootstrap compatibility for this seed.
+fn resolve_profile_bootstrap_gate(
+    report: &mut FounderReadinessReport,
+    profile_result: &Result<(), crate::founder_profile::FounderProfileError>,
+) {
+    if profile_result.is_ok() {
+        report.unresolved_domains.retain(|domain| {
+            *domain != FounderStateDomain::ProfileRequirednessAndBootstrapFeasibility
+        });
+    }
+}
+
+/// Resolve the material-source gate only when every owned material has an
+/// explicit, non-empty evidence basis. A provisional estimate is sufficient
+/// for this bootstrap stage, but its uncertainty remains recorded on the
+/// individual material provenance entry.
+fn resolve_source_provenance_gate(
+    report: &mut FounderReadinessReport,
+    provenance: &FounderSeedProvenance,
+    profile_result: &Result<(), crate::founder_profile::FounderProfileError>,
+) {
+    let has_complete_evidence = profile_result.is_ok() && matches!(
+        provenance.contents(),
+        FounderSeedProvenanceContents::Present(records)
+            if !records.is_empty() && records.iter().all(FounderMaterialProvenance::has_usable_source_evidence)
+    );
+    if has_complete_evidence {
+        report.unresolved_domains.retain(|domain| {
+            *domain != FounderStateDomain::FounderMaterialSourceProvenanceAndProfileCompatibility
+        });
+    }
 }

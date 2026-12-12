@@ -128,6 +128,7 @@ A required capability is not necessarily a designed algorithm. A mechanism not y
 | `EVO-ENV-001` | Adjacent-only redistribution and high-level transport accounting/drivers | ESTABLISHED constraints; exact laws/rates UNDECIDED | 00 — Overview & Integrated Model · `shape:evosim-world`; 05 — Environment · `shape:environment-step2-redistribution`; `shape:environment-hex-12-heading-approved-amendment`; 14.1–14.3 · `shape:mvs-step7-2-canonical-units-quantities` |
 | `EVO-STRUCT-001` | Reference membrane/support profile; extensible multilayer Structures | Reference profile ESTABLISHED; one-boundary software abstraction PROVISIONAL | 04 — Structures & Information · `shape:structures-foundation-approved`; 00 — Overview & Integrated Model · `shape:uAkBo7pN_5T3Aq359jGqq`; 14.11B · `shape:mvs-step-7-11-3n-minimum-viable-assembly-quantities` |
 | `EVO-INFO-001` | Finite heritable information associated with R10 carrier | Heritable role ESTABLISHED; functional/opaque abstraction ESTABLISHED for initial MVS; broader molecular detail outside MVS UNDECIDED | 04 — Structures & Information · `shape:information-foundation-approved`; 13 — MVS · `shape:mvs-step6-3-organism-state-schema`; 14.11B · `shape:mvs-step-7-11-3g-initial-organism-configuration`; 14.4–14.5 · `shape:mvs-tx-heritable-copy-inherit-offspring-v1` |
+| `EVO-BIO-002` | Physically constrained biological parameter ranges; viability and environmental competitiveness emerge from modeled interactions | ESTABLISHED at principle level; numerical ranges, distributions and profile-specific coupled constraints remain UNDECIDED | Repository approval 2026-12-12; detailed contract: [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md); 00 — Overview & Integrated Model · `shape:evo-bio-002-parameter-ranges` |
 | `EVO-CONFIG-001` | Reproducible versioned initial-world configuration and provenance | Requirement ESTABLISHED; Step 7.8 general contract RECONSTRUCTED/RE-HOMED; complete field schema IN PROGRESS; initial placement record ownership ESTABLISHED (run configuration owns immutable initial placement inputs; organism initialization materializes live state; Environment owns occupancy indexing) | 14 — Canonical Data Contracts Index · `shape:canonical-contracts-step-index`; 14.6–14.8 — Persistence, Validation & Configuration · `shape:step-7-8-configuration-and-parameters`; 14.11B — Initial World & Numerical Calibration · `shape:step-7-8-recovery-record` · `shape:mvs-step-7-11-2a-physical-volume-quantity-baseline`, `shape:mvs-step-7-11-3a-aqueous-volume-policy`, `shape:mvs-step-7-11-3h-initial-world-organism-integration`, `shape:mvs-step-7-11-3j-consolidated-initial-mvs-configuration`; 00 — Overview & Integrated Model · `shape:evosim-world`; 00 — Governance & Traceability · `shape:traceability-known-conflicts` (contains historical placement-ownership wording predating the 2026-12-02 approval; board read-back pending); 13 — MVS · `shape:mvs-step6-6-reproducibility-configuration-schema` (contains historical placement-owner wording predating the 2026-12-02 approval; board read-back pending); 14.1–14.3 · `shape:mvs-step7-2-canonical-units-quantities`, `shape:recovered-step7-3-2`, `shape:recovered-step7-3-3`; 14.6–14.8 · `shape:mvs-step7-7-1-validation-model-rules`; repository contract: [Step 7.8 — Configuration & Parameters](STEP-7.8-CONFIGURATION-AND-PARAMETERS.md), reconstructed from surviving approved sources (original wording not recovered); environmental model/generation contract: [Step 0.1 — Environmental Model and Generation Specification](STEP-0.1-ENVIRONMENT-MODEL-AND-GENERATION-SPECIFICATION.md) |
 | `EVO-SW-001` | Rust simulation authority; GUI/analysis as non-authoritative clients; CI verification | ESTABLISHED | 12 — Software Architecture · `shape:architecture-organism-capabilities-transformation-boundary`; 14.1–14.3 · `shape:mvs-step7-1-canonical-identifiers-reference-rules`; repository CI workflow |
 
@@ -2223,3 +2224,103 @@ Refreshed PR CI passed (run #48794488434) and post-merge integration CI passed (
 **ATP accounting correction:** PR #108 introduces an explicit ATP-reserve accounting location. ATP reaction ports remain in chemical stoichiometry but are backed by the single organism ATP reserve; they do not create a parallel cytosolic ATP inventory or double-debit the reserve. ADP remains a cytosolic coproduct. Regression tests cover one ATP debit and insufficient-reserve atomic rejection. Exact-head CI passed; merge and post-merge CI remain pending.
 
 **Still open:** production M1 founder/scaffold allocation and geometry; evidence-backed production mechanical calibration; finite source/startup budget (Issue #88); executable D6/D7/D8 repair; engine-backed renderer and visible M1 qualification (Issue #67). No new resource quantities are approved. M1 remains **NOT DEMONSTRATED**.
+
+
+## 2026-12-12 approval — biological parameter ranges and emergent viability (EVO-BIO-002)
+
+The user approved the principle that biological variables should generally admit a range of plausible values rather than one fixed, universal correct value. EvoSim should model physical constraints and functional mechanisms so viability emerges from the interaction of parameters and environmental conditions.
+
+The following distinctions are ESTABLISHED:
+- Physical/chemical admissibility is a hard constraint.
+- Functional viability is an outcome demonstrated by actual modeled operation, not a preferred-value checklist.
+- Environmental competitiveness is relative to the environment and is relevant to selection only when the corresponding evolutionary processes are implemented.
+- A bounded interval does not imply a probability distribution or authorize random sampling.
+- Interdependent parameters must be validated as coherent combinations where their governing relationships are established.
+- Every range must retain evidence class, source, applicability, assumptions and uncertainty; exploratory estimates remain explicitly provisional.
+- One M1 founder is a concrete viable instance, not the universal template for all viable organisms. Selecting its values must not erase the broader parameter-space metadata.
+
+This decision does not approve numerical bounds, distributions, a founder inventory, or universal biological optima. It does not override the existing environmental-configuration policy of universal physical validity only, nor does it authorize preferred biological operating ranges as hard environmental validation constraints.
+
+The detailed contract, safeguards and staged implementation requirements are in [Biological Parameter Ranges, Viability and Environmental Fit](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md). The authoritative tldraw card `shape:evo-bio-002-parameter-ranges` is synchronized with the approved principle and the 2026-12-12 implementation status.
+
+
+## 2026-12-12 — Provisional M1 Founder first-run configuration (EVO-M1-START-001)
+
+**Status: PROVISIONAL EXPERIMENTAL CONFIGURATION.** The user approved using defensible literature comparators and model-derived estimates to prepare and test one complete Founder candidate rather than waiting for exact M1-specific measurements. The user also approved examining the actual failure trace and changing the smallest causal input when the first attempt does not work.
+
+This authorizes a revisable first-run configuration, not universal biological constants and not arbitrary defaults. Every value must retain its evidence class, transfer limitation, assumptions and uncertainty. The first-run candidate is documented in [M1 Provisional Founder Starting Configuration v0.1](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md).
+
+Provisional candidate values include:
+- Freshwater glucose: 10 nM per 1 nL patch as a provisional allocation within the observed low-nanomolar/tens-of-nanomolar free-sugar pool; 5–20 nM is an exploratory scenario bracket, not a glucose-specific measured interval.
+- ATP: 3.5 mM nominal, 2.4–3.5 mM active-state comparator range; amount derived from the estimated intracellular volume.
+- Membrane: 16.8 million coarse lipid equivalents; 67% PG headgroup comparator with the remainder retained as an unresolved other-lipid aggregate.
+- PG: 31.9 nm whole-wall comparator thickness at pH 7, with its preparation/chemotype limits; 37.5% cross-link index comparator; 32.8 fg nominal model-derived PG mass estimate using the 8.2% amino-sugar comparator and an approximate 2× mDAP pentapeptide mass conversion.
+- MReB: approximately 716 single-protofilament contour-equivalent monomers is an exploratory cross-study estimate only. It is not an admissible M1 T0 scaffold quantity: the approved profile reference still leaves scaffold incorporation and organization unresolved. Do not wire it into the Founder or derive mechanical resistance from it.
+- PG carrier: 150,000-equivalent whole-cell comparator as a low-confidence first-run point candidate, with an explicit T0 available/engaged/recovery partition now materialized by the provisional structural builder.
+- Wet PG mechanics: 3 MPa nominal tensile strength and 10 MPa nominal modulus, with cross-study sensitivity brackets and strong transfer limitations.
+
+The values are experimental inputs only. They do not alter the approved M1 phenotype, D1 passive uptake mechanism, D2 homolactic transformation, DapD→DapC→DapE→DapF route, ATP accounting, material conservation, or milestone boundaries. The heterologous MReB 50% assembled fraction remains rejected as an M1 transfer. The 150,000 carrier estimate and all other comparator values remain provisional, not universal defaults.
+
+This configuration does not close missing mechanisms: D1's passive-realizer law at the chosen freshwater glucose concentration, D3 lactate export, D4 aspartate uptake, finite D6 precursor/cofactor budget, D7 PG assembly lifecycle, production capability definitions/instances, genome/R10 carrier, finite acquired stock, or D8 damage/repair orchestration remain open. No M1 viability claim is made.
+
+**Board synchronization:** repository records are updated; live tldraw synchronization remains pending until the board can be read and edited. Do not claim the board is synchronized yet.
+
+
+## 2026-12-12 implementation update — provisional T0 values are now typed inputs
+
+The provisional 10 nM glucose scenario is now materialized in the canonical M1 environment configuration as finite D-glucose stock in all 721 aqueous patches: 1.0e-17 mol per patch and 7.21e-15 mol total. The exact catalog identity/version is required. This is finite source stock only; it does not implement or authorize D1 uptake. The authoritative renderer now displays this glucose stock alongside L-aspartate, with exact per-patch and world-total amounts from Rust state. Exact-head CI run #48984934240 passed Rust fmt, Clippy, 645 workspace tests, WASM build/smoke test, GUI production build and browser smoke test; the rendered Founder count remains zero.
+
+The structural T0 builder now creates the 16.8-million membrane-lipid point as 11,256,000 PG-family plus 5,544,000 other-family equivalents; 32.8 fg nominal PG mass with an exact parent-to-`surface:whole` regional allocation; and 150,000 total PG carrier equivalents partitioned as available at T0. The canonical catalog includes an explicit unresolved other-membrane-lipid-family token rather than fabricating a PE/cardiolipin split.
+
+Profile-scoped material parameter ranges are generated alongside these values. The strict Founder initializer validates exact profile scope, material identity/version, quantity basis, interval membership and complete coverage of each actual structural material entry and carrier total. The range records are retained by the initialization result.
+
+**MReB remains a hard blocker.** The 716-equivalent estimate is exploratory only and is deliberately not used. The existing approved profile reference leaves scaffold incorporation and filament organization unresolved; the provisional builder requires caller-supplied MReB composition and the strict initializer remains fail-closed without it. D1 transport execution, D3 disposition, finite D6 precursor/cofactor budget, complete execution-ready machinery/genome inputs and damage/repair orchestration also remain open. No Founder initialization, self-maintenance or M1 pass is claimed.
+
+
+## 2026-12-12 D1 implementation status — passive-facilitated rate law
+
+The D1 eligibility gate is now paired with an executable provisional passive-facilitated rate-law primitive. It is profile-scoped, pins the response-law ID/version, requires evidence-backed Km/Vmax and dry-mass values, uses the current free-substrate concentrations and relative expression, takes an explicit physical operation duration, and caps uptake at actual finite external glucose stock. The resulting snapshot-pinned proposal retains the kinetic law and duration. D1 remains ATP-neutral. Zero internal glucose activity is accepted for startup.
+
+The first candidate uses the Glf comparator (Km 4.1 mM; Vmax 75 nmol/min/mg dry mass at 15 C) and a reversible occupancy-difference model assumption. At the 10 nM environment point, nominal uptake is approximately 0.37 molecules per second for 200 fg dry mass and expression scale 1.0. This predicts roughly 20 days to import the glucose needed to regenerate the nominal ATP reserve at 2 ATP/glucose, so the environment/transport combination may be too slow for M1. This is a provisional calculation, not a measured viability result. A monoderm Bifidobacterium facilitator comparator has Kt 14.8 ± 3.4 mM and is lower affinity; the 70 µM GlcP comparator is proton symport and remains excluded.
+
+**Remaining D1 gates:** simulation ticks still have no physical duration; the scheduler must provide TimeSeconds per kinetic operation. The M1 transporter expression normalization and production capability instance are not yet configured. The rate-law primitive and its synthetic tests do not establish a production D1 uptake pathway or M1 viability.
+
+
+Exact-head CI run #48985908512 on f3273ded63a622f9c3fdf17fe4f31d27f8133b7a passed Rust formatting, Clippy with warnings denied, 651 workspace tests, WASM build/smoke, GUI production build and browser smoke. The browser confirms 721 actual world patches, glucose/aspartate rendering and zero Founder organisms. This is software verification only; it does not establish a production D1 capability or M1 viability.
+
+
+## 2026-12-12 D6 pathway composition update
+
+The canonical M1 profile factory now includes the 12-step Glm/mDAP PG-precursor pathway plus the four-step oxidative PPP NADPH-regeneration route: 16 transformations, 15 catalytic capability definitions (11 FM06 and four FM10), and 18 material handoffs. Exact cross-pathway links now supply Asd and DapB with NADPH and DapC with the L-glutamate coproduct of GlmS. The oxPPP steps have explicit profile-scoped capability definitions; the profile builder appends them without replacing caller-supplied transformations.
+
+This is identity/capability closure, not D6 runtime execution. Finite F6P, glutamine, acetyl-CoA, UTP, L-aspartate, pyruvate, succinyl-CoA and NADP+ source pools remain unassigned; Mg2+, PLP and Zn2+ cofactor quantities and enzyme abundance remain open. GlmU UTP supply/salvage and downstream PG assembly/carrier lifecycle are not closed. The 10 nM glucose/D1 uptake rate may limit NADPH supply severely.
+
+The earlier possible ATP double-debit concern is superseded: the existing runtime regression test confirms ATP material stoichiometry and the matching per-extent ATP effect debit the authoritative reserve once and credit ADP once. This is software accounting evidence only.
+
+
+Exact code-head CI run #48986921512 on 4063fc421bf1d9851c977dfec2a5fe581d1db495 passed formatting, Clippy with warnings denied, 655 workspace tests, GUI build and browser smoke (721 authoritative patches, tick 0→1, Founder count zero). This verifies software contracts only; it does not establish production D6 flux or M1 viability.
+
+**ATP T0 binding (2026-12-12):** the nominal 3.5 mM ATP concentration and 0.600 fL intracellular-volume estimate produce a 2.10e-18 mol reserve. The code constructs the one authoritative organism ATP reserve and a profile-scoped provisional parameter from the same typed amount; strict Founder initialization rejects a profile mismatch or any difference from the actual ATP reserve. The combined `M1FounderStructuralEnergyT0Bundle` packages this ATP record with the exact-version membrane, PG and carrier inputs/ranges. This is a starting-state configuration contract, not proof of ATP bootstrap sufficiency or regeneration.
+
+**Verification boundary:** the ATP binding and combined structural-energy bundle passed Rust workspace checks and tests in CI run #48987136203 at code commit `6f81607a341a1dde6e3ea6f511a071262a779141`. The branch later advanced with additional capability-layer code not covered by that run. MReB scaffold composition remains unresolved; no Founder is initialized and M1 remains NOT DEMONSTRATED.
+
+## 2026-12-12 canonical D1 profile binding
+
+The canonical M1 profile now includes the approved FM02 passive-glucose capability definition, pinned to the same response-law identity/version as the D1 kinetic primitive. It accepts exact glucose material version 1 and does not select PTS, proton symport or ATP-driven uptake. Duplicate caller-supplied FM02 definitions fail closed. The profile supplies FM02 plus the 15 curated FM06/FM10 catalytic definitions; nine other machinery capability definitions remain caller-supplied (25 required in total).
+
+The actual membrane-protein material/quantity, D1 capability instance/expression and physical tick-duration scheduling remain unresolved. This is a capability-definition integration, not a production transporter or M1 demonstration.
+
+
+Exact-head CI run #48987430529 on a614d6953f1d9410865a99796dea30e1549e7952 passed formatting, Clippy with warnings denied, 658 workspace tests, GUI production build and browser smoke. The renderer still shows 721 authoritative patches and zero Founder organisms. This verifies software contracts, not production D1/D6 operation or M1 viability.
+
+
+## 2026-12-12 MReB provisional T0 assignment
+
+The first-run MReB-like scaffold now has a concrete evidence-bounded T0 candidate: 1,432 monomer-equivalents, with a profile-scoped range of 938–1,974. The value derives from 7.3 detected native E. coli polymers per cell × 500 nm mean contour length ÷ 5.1 nm axial spacing × two antiparallel strands; the sensitivity range propagates the 328–690 nm mutant-length bracket. The earlier 716 value counted one strand only and is superseded.
+
+The provisional structural-energy bundle creates the exact material identity/version entry and matching range, which the strict initializer validates. The separate 17,000-molecule total-cellular comparator is not seeded; no soluble MReB pool is initialized, avoiding a second owner. E. coli K-12 MReB is used only as a single-protein mechanism comparator for synthetic M1.
+
+This assigns a starting scaffold quantity, not filament organization or mechanical resistance. Bundle multiplicity, segment locations, pitch, cross-section, membrane attachment and load share remain unresolved. Do not derive strength from count alone.
+
+
+Exact-head CI run #48988593197 on adfe1e514b91c5172f1cf14f190480d28b7badb0 passed formatting, Clippy with warnings denied, 660 workspace tests, GUI build and browser smoke. The browser still renders 721 authoritative patches and zero Founder organisms. The new MReB T0 point/range and strict initializer checks are software-verified; M1 remains not demonstrated.

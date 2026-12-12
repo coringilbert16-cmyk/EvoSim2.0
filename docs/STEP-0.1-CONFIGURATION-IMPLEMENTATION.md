@@ -64,7 +64,7 @@ The approved Step 7.2 requires canonical internal concentration storage in `mol/
 
 ## Explicit unresolved values preserved
 
-The test profile contains an unresolved initial glucose concentration with its unit, source, rationale and profile scope. It has no numerical value. This is deliberate: Step 7.11B.3P leaves the concentration and related initial quantities for coupled calibration. No default is substituted to make configuration construction appear complete.
+The generic test profile still contains an unresolved initial glucose concentration because Step 7.11B.3P leaves that profile's coupled calibration open. Separately, the user-approved M1 provisional environment configuration now materializes a 10 nM D-glucose scenario as finite exact-version stock in every 1 nL patch. That M1 scenario value does not resolve the generic test-profile parameter or establish D1 transport kinetics.
 
 ## Verification
 
@@ -220,3 +220,36 @@ Implemented in `crates/evosim-core/src/configuration.rs` on the active Step 0.1 
 
 
 CI retry note — run 47441377925 was retried using GitHub's failed-job rerun. The second attempt again reported both Rust engine and GUI jobs failed with empty step records and no retrievable logs. The result remains indeterminate, not a diagnosed compile/test failure and not a pass. The available container also has no Rust toolchain, so independent `cargo test`/format verification could not be run in this session.
+
+
+## EVO-BIO-002 — biological parameter ranges and emergent viability (2026-12-12)
+
+The approved biological parameter-range principle applies to profile-scoped organism configuration as well as environmental model parameters, while preserving their distinct validation policies. Reuse the existing parameter/provenance infrastructure and typed quantity intervals where appropriate; do not create a parallel range framework.
+
+A biological parameter interval must retain canonical unit/basis, profile/configuration scope, evidence class, source, assumptions and uncertainty. It must not imply a probability distribution. A realized value used by one founder/run must retain a reference to the range specification from which it was selected. Correlated parameters require joint constraints or explicit configuration validation; independent endpoint checks are insufficient where combinations can violate composition, geometry, material, energy or capacity constraints.
+
+Do not reinterpret the existing environmental-configuration approval: environmental fields continue to enforce universal physical validity only. Functional or preferred biological ranges must not be added as environmental hard constraints under this decision. Functional viability is established by executing the biological operations and observing sustained essential function.
+
+Implementation order:
+1. Audit the existing parameter definitions, parameter values, provenance and quantity intervals.
+2. Extend existing types only for missing interval/evidence/joint-constraint semantics.
+3. Define evidence-backed ranges where support exists; leave unsupported quantities unresolved.
+4. Validate coupled constraints that already have approved governing rules.
+5. Instantiate a concrete founder point without discarding the full range metadata.
+6. Add adversarial tests before adding any random sampling/distribution behavior.
+
+See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md). This decision does not select numeric values, sampling distributions, or an evolution algorithm.
+
+
+## First implementation slice — material-valued biological ranges
+
+`configuration.rs` now defines `MaterialQuantityParameterRange`, which reuses `MaterialQuantityInterval` and the existing profile-scoped `ParameterProvenance`. It records a stable parameter ID, typed material bounds, evidence class, and required/optional status. Evidence classes distinguish direct measurement, literature comparator, model-derived and provisional estimate; each evidence record is validated for nonblank supporting detail. A provisional estimate requires both rationale and uncertainty.
+
+A range supports checking whether a concrete material quantity lies within its bounds and participates in the existing `RunParameterSet` profile/duplicate-ID checks. This does not sample, assign a distribution, prove viability, or yet retain a realized founder value as persistent metadata. Cross-parameter constraints and non-material parameter intervals remain subsequent work. See [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md).
+
+
+## EVO-BIO-002 follow-up — material range contract coverage
+
+The integration test file tests/material_parameter_range_contract.rs adds focused coverage for the specialized material-range set: duplicate parameter IDs, mixed profile scopes, empty sets, incompatible realized-value bases, and validation of member evidence. These tests are authored but have not yet been executed on the current PR head.
+
+The active M1 structural layer already owns relevant coupled checks. In particular, PG regional allocations are validated as an exact partition of parent PG composition, and the PG carrier's total is derived from its separately owned available, engaged and recovery/recycling quantities. The range abstraction should reference and reuse these validators rather than duplicate their accounting rules. It does not yet perform a complete cross-domain parameter-space validation.

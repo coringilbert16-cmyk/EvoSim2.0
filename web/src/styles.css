@@ -4,9 +4,11 @@
 .world-map svg{width:100%;height:100%;max-height:390px}
 .world-map circle{stroke:#a5e9d9;stroke-width:.035}
 .loading-world{color:#8da1aa;font-size:13px}
-.map-legend{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:#91a6af;font-size:10px}
-.map-legend span:first-child{display:flex;align-items:center;gap:7px}
+.map-legend{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:12px;color:#91a6af;font-size:10px}
+.map-legend span{display:flex;align-items:center;gap:7px}
 .map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#69cdb8}
+.map-legend .glucose-key{background:#4b8dc8}
+.map-legend .aspartate-key{background:#69cdb8}
 .error-panel{border:1px solid #8b4d4d;background:#3a2226;color:#f0c8c8;border-radius:8px;padding:14px 18px;margin:0 0 16px}
 .error-panel p{margin:8px 0;font-size:13px}
 .error-panel small{color:#d3aaaa}

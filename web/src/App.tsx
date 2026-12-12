@@ -2,10 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { RustWasmClient } from "./simulation/rustWasmClient";
 import type { RendererProjection } from "./simulation/types";
 
-function aspartateAmount(projection: RendererProjection, patchId: string): number {
+function materialAmount(projection: RendererProjection, patchId: string, materialId: string): number {
   const patch = projection.patches.find((entry) => entry.id === patchId);
-  const material = patch?.material_inventory.find((entry) => entry.material_id === "material:chebi-29991-l-aspartate");
+  const material = patch?.material_inventory.find((entry) => entry.material_id === materialId);
   return material ? Number(material.quantity_value) : 0;
+}
+
+function aspartateAmount(projection: RendererProjection, patchId: string): number {
+  return materialAmount(projection, patchId, "material:chebi-29991-l-aspartate");
+}
+
+function glucoseAmount(projection: RendererProjection, patchId: string): number {
+  return materialAmount(projection, patchId, "material:glucose");
 }
 
 export default function App() {
@@ -67,6 +75,15 @@ export default function App() {
     }
   }
 
+  const glucoseStock = useMemo(() => {
+    if (!projection) return { total: 0, perPatch: 0 };
+    const amounts = projection.patches.map((patch) => glucoseAmount(projection, patch.id));
+    return {
+      total: amounts.reduce((sum, amount) => sum + amount, 0),
+      perPatch: amounts.length ? amounts[0] : 0,
+    };
+  }, [projection]);
+
   const stockRange = useMemo(() => {
     if (!projection) return { minimum: 0, maximum: 0 };
     const values = projection.patches.map((patch) => {
@@ -88,6 +105,7 @@ export default function App() {
         x: Math.sqrt(3) * (patch.q + patch.r / 2),
         y: 1.5 * patch.r,
         opacity: amount > 0 ? 0.25 + relative * 0.75 : 0.08,
+        glucoseOpacity: glucoseAmount(projection, patch.id) > 0 ? 0.42 : 0.05,
       };
     });
   }, [projection, stockRange]);
@@ -130,15 +148,22 @@ export default function App() {
             {projection ? (
               <svg viewBox="-29 -26 58 52" role="img" aria-label="Hexagonal map of the 721-patch M1 reference environment">
                 {patches.map((patch) => (
-                  <circle key={patch.id} cx={patch.x} cy={patch.y} r="0.47" fill="#69cdb8" opacity={patch.opacity}>
-                    <title>{patch.id} · L-aspartate {patch.material_inventory.find((material) => material.material_id === "material:chebi-29991-l-aspartate")?.quantity_value ?? "0"} mol</title>
-                  </circle>
+                  <g key={patch.id}>
+                    <circle cx={patch.x} cy={patch.y} r="0.47" fill="#4b8dc8" opacity={patch.glucoseOpacity} />
+                    <circle cx={patch.x} cy={patch.y} r="0.27" fill="#69cdb8" opacity={patch.opacity}>
+                      <title>{patch.id} · D-glucose {glucoseAmount(projection, patch.id)} mol · L-aspartate {aspartateAmount(projection, patch.id)} mol</title>
+                    </circle>
+                  </g>
                 ))}
               </svg>
             ) : <div className="loading-world">{loading ? "Loading Rust engine…" : "World unavailable"}</div>}
           </div>
-          <div className="map-legend"><span><i /> Relative L-aspartate stock</span><span>721 finite patches</span></div>
-          <p className="muted note">Patch positions and material quantities come from the Rust renderer projection. Brighter patches contain more of the configured L-aspartate stock; brightness is relative within this world.</p>
+          <div className="map-legend">
+            <span><i className="glucose-key" /> Uniform D-glucose stock</span>
+            <span><i className="aspartate-key" /> Relative L-aspartate stock</span>
+            <span>721 finite patches</span>
+          </div>
+          <p className="muted note">Patch positions and material quantities come from the Rust renderer projection. Blue outer markers show the uniform finite D-glucose stock; brighter teal centres show patches with more L-aspartate. Tooltips report both actual molar inventories.</p>
         </article>
 
         <article className="panel inspector">
@@ -150,6 +175,8 @@ export default function App() {
             <div><dt>State revision</dt><dd>{projection?.state_revision ?? "—"}</dd></div>
             <div><dt>Committed transactions</dt><dd>{projection?.committed_transactions.length ?? "—"}</dd></div>
             <div><dt>Organisms</dt><dd>{projection?.organisms.length ?? "—"}</dd></div>
+            <div><dt>D-glucose / patch</dt><dd>{projection ? glucoseStock.perPatch.toExponential(3) + " mol" : "—"}</dd></div>
+            <div><dt>D-glucose total stock</dt><dd>{projection ? glucoseStock.total.toExponential(3) + " mol" : "—"}</dd></div>
           </dl>
           <div className="founder-status">
             <strong>Founder status</strong>

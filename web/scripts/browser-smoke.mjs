@@ -34,10 +34,18 @@ try {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(url, { waitUntil: "networkidle" });
-  await page.waitForFunction(() => document.querySelectorAll(".world-map svg circle").length === 721);
+  await page.waitForFunction(() => document.querySelectorAll(".world-map svg g").length === 721);
 
-  const renderedPatches = await page.locator(".world-map svg circle").count();
+  const renderedPatches = await page.locator(".world-map svg g").count();
   assert.equal(renderedPatches, 721, "browser must render all authoritative world patches");
+  assert.equal(await page.getByText("Uniform D-glucose stock").count(), 1, "browser must identify the finite glucose layer");
+  assert.equal(await page.getByText("D-glucose total stock").count(), 1, "browser inspector must expose authoritative glucose stock");
+  assert.equal(await page.locator(".map-legend .glucose-key").count(), 1, "glucose legend key must be rendered");
+  assert.equal(await page.locator(".map-legend .aspartate-key").count(), 1, "aspartate legend key must be rendered");
+  const glucosePerPatch = await page.locator(".inspector dl div").filter({ hasText: "D-glucose / patch" }).locator("dd").textContent();
+  const glucoseTotal = await page.locator(".inspector dl div").filter({ hasText: "D-glucose total stock" }).locator("dd").textContent();
+  assert.equal(glucosePerPatch?.trim(), "1.000e-17 mol", "renderer must show the actual finite per-patch glucose quantity");
+  assert.equal(glucoseTotal?.trim(), "7.210e-15 mol", "renderer must show the conserved finite world glucose total");
   const initialTick = await page.locator(".metrics article").nth(0).locator("strong").textContent();
   assert.equal(initialTick?.trim(), "0");
   const founderCount = await page.locator(".metrics article").nth(2).locator("strong").textContent();

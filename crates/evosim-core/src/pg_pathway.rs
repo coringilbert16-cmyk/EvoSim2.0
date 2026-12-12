@@ -63,22 +63,6 @@ fn output(id: &str, material: &str, kind: TransformationOutputKind) -> Transform
     ).expect("static pathway output")
 }
 
-fn definition(
-    profile: &ProfileId,
-    id: &str,
-    purpose: &str,
-    inputs: Vec<TransformationInputPort>,
-    outputs: Vec<TransformationOutputPort>,
-) -> TransformationDefinition {
-    TransformationDefinition::new(
-        TransformationDefinitionId::new(id).expect("static transformation ID"),
-        1, profile.clone(), TransformationFunctionalCategory::Synthesis, purpose,
-        inputs, outputs, Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
-        TransformationAccountingRule::ConstituentBalancedConversion,
-        TransformationAtpSpecification::Neutral,
-    ).expect("static pathway definition")
-}
-
 fn definition_with_capabilities(
     profile: &ProfileId,
     id: &str,
@@ -116,6 +100,22 @@ fn catalytic_capability(
     transformations: &[&str],
     source: &str,
 ) -> CatalyticCapabilityDefinition {
+    catalytic_capability_with_class(
+        profile,
+        capability_id,
+        transformations,
+        source,
+        FunctionalMachineryClass::Fm06ConstituentProcessing,
+    )
+}
+
+fn catalytic_capability_with_class(
+    profile: &ProfileId,
+    capability_id: &str,
+    transformations: &[&str],
+    source: &str,
+    machinery_class: FunctionalMachineryClass,
+) -> CatalyticCapabilityDefinition {
     let references = transformations.iter().map(|id|
         CatalyticTransformationReference::new(
             TransformationDefinitionId::new(*id).expect("static transformation ID"), 1,
@@ -132,7 +132,7 @@ fn catalytic_capability(
     ).expect("static catalytic capability evidence");
     CatalyticCapabilityDefinition::new(
         CapabilityId::new(capability_id).expect("static enzyme capability ID"),
-        1, profile.clone(), FunctionalMachineryClass::Fm06ConstituentProcessing,
+        1, profile.clone(), machinery_class,
         evidence,
     ).expect("static catalytic capability definition")
 }
@@ -168,6 +168,38 @@ pub fn m1_pg_catalytic_capabilities(profile: &ProfileId) -> Vec<CatalyticCapabil
     ]
 }
 
+/// Named enzyme-to-reaction mappings for the oxidative PPP route that
+/// regenerates NADPH. These are identity contracts, not calibrated flux.
+pub fn m1_oxppp_catalytic_capabilities(profile: &ProfileId) -> Vec<CatalyticCapabilityDefinition> {
+    let class = FunctionalMachineryClass::Fm10NucleotideCofactorSupply;
+    vec![
+        catalytic_capability_with_class(
+            profile, "capability:m1.glucokinase-catalysis",
+            &["mvs.energy.glucokinase_glucose_6_phosphate"],
+            "M1 oxidative PPP assignment; glucokinase initiates glucose-6-phosphate supply.",
+            class,
+        ),
+        catalytic_capability_with_class(
+            profile, "capability:m1.zwf-catalysis",
+            &["mvs.energy.zwf_glucose_6_phosphate_dehydrogenase"],
+            "M1 oxidative PPP assignment; ZWF produces the first NADPH equivalent.",
+            class,
+        ),
+        catalytic_capability_with_class(
+            profile, "capability:m1.pgl-catalysis",
+            &["mvs.energy.pgl_6_phosphogluconolactonase"],
+            "M1 oxidative PPP assignment; PGL performs the lactone hydrolysis step.",
+            class,
+        ),
+        catalytic_capability_with_class(
+            profile, "capability:m1.gnd-catalysis",
+            &["mvs.energy.gnd_6_phosphogluconate_dehydrogenase"],
+            "M1 oxidative PPP assignment; GND produces the second NADPH equivalent.",
+            class,
+        ),
+    ]
+}
+
 fn with_catalytic_machinery(
     profile: ProfileDefinition,
     definitions: Vec<CatalyticCapabilityDefinition>,
@@ -182,8 +214,11 @@ fn with_catalytic_machinery(
         }
     }
     let mut classes = profile.required_machinery_classes().to_vec();
-    if !classes.contains(&FunctionalMachineryClass::Fm06ConstituentProcessing) {
-        classes.push(FunctionalMachineryClass::Fm06ConstituentProcessing);
+    for definition in &definitions {
+        let class = definition.machinery_class();
+        if !classes.contains(&class) {
+            classes.push(class);
+        }
     }
     profile.with_catalytic_capabilities(definitions)?
         .with_required_capabilities(required)?
@@ -396,12 +431,14 @@ pub fn glucose_oxppp_nadph_transformations(profile: &ProfileId) -> Vec<Transform
             output("adp", "material:chebi-456216-adp", TransformationOutputKind::Coproduct),
             output("proton", "material:chebi-15378-proton", TransformationOutputKind::Coproduct),
         ],
-        Vec::new(), TransformationKineticSpecification::EvidenceBoundExtent,
+        vec![(CapabilityId::new("capability:m1.glucokinase-catalysis").unwrap(), 1)],
+        TransformationKineticSpecification::EvidenceBoundExtent,
         TransformationAccountingRule::ConstituentBalancedConversion, atp_use,
     ).expect("static glucokinase definition");
     vec![
         glucokinase,
-        definition(profile, "mvs.energy.zwf_glucose_6_phosphate_dehydrogenase",
+        enzyme_definition(profile, "mvs.energy.zwf_glucose_6_phosphate_dehydrogenase",
+            "capability:m1.zwf-catalysis",
             "ZWF: glucose-6-phosphate + NADP+ -> 6-phosphoglucono-1,5-lactone + NADPH + H+.",
             vec![input("glucose-6-phosphate", g6p),
                  input("nadp-plus", "material:chebi-58349-nadp-plus")],
@@ -410,7 +447,8 @@ pub fn glucose_oxppp_nadph_transformations(profile: &ProfileId) -> Vec<Transform
                         TransformationOutputKind::Intermediate),
                  output("nadph", "material:chebi-57783-nadph", TransformationOutputKind::Coproduct),
                  output("proton", "material:chebi-15378-proton", TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.energy.pgl_6_phosphogluconolactonase",
+        enzyme_definition(profile, "mvs.energy.pgl_6_phosphogluconolactonase",
+            "capability:m1.pgl-catalysis",
             "PGL: 6-phosphoglucono-1,5-lactone + water -> 6-phosphogluconate + H+.",
             vec![input("6-phosphogluono-1-5-lactone",
                        "material:chebi-57955-6-phospho-d-glucono-1-5-lactone"),
@@ -418,7 +456,8 @@ pub fn glucose_oxppp_nadph_transformations(profile: &ProfileId) -> Vec<Transform
             vec![output("6-phosphogluconate", "material:chebi-58759-6-phospho-d-gluconate",
                         TransformationOutputKind::Intermediate),
                  output("proton", "material:chebi-15378-proton", TransformationOutputKind::Coproduct)]),
-        definition(profile, "mvs.energy.gnd_6_phosphogluconate_dehydrogenase",
+        enzyme_definition(profile, "mvs.energy.gnd_6_phosphogluconate_dehydrogenase",
+            "capability:m1.gnd-catalysis",
             "GND: 6-phosphogluconate + NADP+ -> D-ribulose-5-phosphate + CO2 + NADPH.",
             vec![input("6-phosphogluconate", "material:chebi-58759-6-phospho-d-gluconate"),
                  input("nadp-plus", "material:chebi-58349-nadp-plus")],
@@ -438,21 +477,26 @@ pub fn with_glucose_oxppp_nadph_pathway(
 ) -> Result<ProfileDefinition, ProfileCatalogError> {
     let profile_id = profile.id().clone();
     let definitions = glucose_oxppp_nadph_transformations(&profile_id);
-    let requirements = definitions.iter()
-        .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1"))
-        .collect();
+    let catalytic = m1_oxppp_catalytic_capabilities(&profile_id);
+    let profile = with_catalytic_machinery(profile, catalytic)?;
+    let mut requirements = profile.required_transformations().to_vec();
+    requirements.extend(definitions.iter()
+        .map(|d| TransformationRequirement::new(d.id().clone(), d.version()).expect("v1")));
     let dependency = |producer: usize, output: &str, consumer: usize, input: &str| {
         TransformationDependency::new(
             definitions[producer].id().clone(), definitions[producer].version(), output,
             definitions[consumer].id().clone(), definitions[consumer].version(), input,
         ).expect("static oxPPP pathway dependency")
     };
-    let dependencies = vec![
+    let mut dependencies = profile.required_transformation_dependencies().to_vec();
+    dependencies.extend(vec![
         dependency(0, "glucose-6-phosphate", 1, "glucose-6-phosphate"),
         dependency(1, "6-phosphogluono-1-5-lactone", 2, "6-phosphogluono-1-5-lactone"),
         dependency(2, "6-phosphogluconate", 3, "6-phosphogluconate"),
-    ];
-    profile.with_transformations(definitions)?
+    ]);
+    let mut all_transformations = profile.transformations().to_vec();
+    all_transformations.extend(definitions);
+    profile.with_transformations(all_transformations)?
         .with_required_transformations(requirements)?
         .with_required_transformation_dependencies(dependencies)
 }
@@ -500,6 +544,45 @@ pub fn with_m1_pg_precursor_pathways(
     profile.with_transformations(all_transformations)?
         .with_required_transformations(required_transformations)?
         .with_required_transformation_dependencies(dependencies)
+}
+
+/// Compose the selected Glm/mDAP precursor chain with the existing oxidative
+/// PPP NADPH regeneration route and bind the three cross-pathway metabolite
+/// handoffs. This closes route identity only; source pools, reaction extents,
+/// enzyme abundance and physical timing remain separate runtime requirements.
+pub fn with_m1_d6_precursor_and_nadph_regeneration_pathways(
+    profile: ProfileDefinition,
+) -> Result<ProfileDefinition, ProfileCatalogError> {
+    let profile = with_m1_pg_precursor_pathways(profile)?;
+    let profile = with_glucose_oxppp_nadph_pathway(profile)?;
+    let mut dependencies = profile.required_transformation_dependencies().to_vec();
+    dependencies.extend([
+        TransformationDependency::new(
+            TransformationDefinitionId::new("mvs.energy.zwf_glucose_6_phosphate_dehydrogenase").unwrap(),
+            1,
+            "nadph",
+            TransformationDefinitionId::new("mvs.pg.asd_aspartate_semialdehyde_dehydrogenase").unwrap(),
+            1,
+            "nadph",
+        ).expect("static D6 NADPH dependency"),
+        TransformationDependency::new(
+            TransformationDefinitionId::new("mvs.energy.gnd_6_phosphogluconate_dehydrogenase").unwrap(),
+            1,
+            "nadph",
+            TransformationDefinitionId::new("mvs.pg.dapb_htpa_reductase").unwrap(),
+            1,
+            "nadph",
+        ).expect("static D6 NADPH dependency"),
+        TransformationDependency::new(
+            TransformationDefinitionId::new("mvs.pg.glms_udp_glcnac_precursor").unwrap(),
+            1,
+            "glutamate",
+            TransformationDefinitionId::new("mvs.pg.dapc_succinyl_dap_aminotransfer").unwrap(),
+            1,
+            "l-glutamate",
+        ).expect("static D6 glutamate dependency"),
+    ]);
+    profile.with_required_transformation_dependencies(dependencies)
 }
 
 /// Add exact required Glm definitions and all three intermediate handoffs.
@@ -645,6 +728,12 @@ mod tests {
         ).unwrap();
         assert_eq!(profile.required_transformations().len(), 4);
         assert_eq!(profile.required_transformation_dependencies().len(), 3);
+        assert_eq!(profile.catalytic_capabilities().len(), 4);
+        assert_eq!(profile.required_capabilities().len(), 4);
+        assert_eq!(
+            profile.required_machinery_classes(),
+            &[FunctionalMachineryClass::Fm10NucleotideCofactorSupply]
+        );
     }
 
     #[test]
@@ -743,4 +832,48 @@ mod tests {
         let catalog = ProfileCatalog::new(CatalogVersionId::new("catalog:dap-succinylase-test").unwrap(), vec![profile]).unwrap();
         assert_eq!(catalog.profiles()[0].transformations().len(), 4);
     }
+    #[test]
+    fn combined_m1_d6_profile_closes_nadph_and_glutamate_handoffs() {
+        let profile_id = ProfileId::new("profile:m1-d6-closed-route").unwrap();
+        let profile = with_m1_d6_precursor_and_nadph_regeneration_pathways(
+            ProfileDefinition::new(profile_id, 1, Vec::new()).unwrap(),
+        ).unwrap();
+
+        assert_eq!(profile.transformations().len(), 16);
+        assert_eq!(profile.required_transformations().len(), 16);
+        assert_eq!(profile.required_transformation_dependencies().len(), 18);
+        assert_eq!(profile.catalytic_capabilities().len(), 15);
+        assert_eq!(profile.required_capabilities().len(), 15);
+        assert!(profile.required_machinery_classes().contains(
+            &FunctionalMachineryClass::Fm06ConstituentProcessing
+        ));
+        assert!(profile.required_machinery_classes().contains(
+            &FunctionalMachineryClass::Fm10NucleotideCofactorSupply
+        ));
+
+        let catalog = ProfileCatalog::new(
+            CatalogVersionId::new("catalog:m1-d6-closed-route").unwrap(),
+            vec![profile],
+        ).unwrap();
+        let profile = &catalog.profiles()[0];
+        assert!(profile.required_transformation_dependencies().iter().any(|edge|
+            edge.producer_id().as_str() == "mvs.energy.zwf_glucose_6_phosphate_dehydrogenase"
+                && edge.output_port_id() == "nadph"
+                && edge.consumer_id().as_str() == "mvs.pg.asd_aspartate_semialdehyde_dehydrogenase"
+                && edge.input_port_id() == "nadph"
+        ));
+        assert!(profile.required_transformation_dependencies().iter().any(|edge|
+            edge.producer_id().as_str() == "mvs.energy.gnd_6_phosphogluconate_dehydrogenase"
+                && edge.output_port_id() == "nadph"
+                && edge.consumer_id().as_str() == "mvs.pg.dapb_htpa_reductase"
+                && edge.input_port_id() == "nadph"
+        ));
+        assert!(profile.required_transformation_dependencies().iter().any(|edge|
+            edge.producer_id().as_str() == "mvs.pg.glms_udp_glcnac_precursor"
+                && edge.output_port_id() == "glutamate"
+                && edge.consumer_id().as_str() == "mvs.pg.dapc_succinyl_dap_aminotransfer"
+                && edge.input_port_id() == "l-glutamate"
+        ));
+    }
+
 }

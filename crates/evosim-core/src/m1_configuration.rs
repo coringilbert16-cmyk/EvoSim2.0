@@ -23,7 +23,8 @@ use crate::{
     material::MaterialCatalog,
     m1_world::{
         build_m1_reference_world_with_material_fields, m1_reference_aspartate_material_field,
-        M1AqueousMaterialField, M1AqueousMaterialPatchState, M1ReferenceWorldError,
+        m1_reference_glucose_material_field, M1AqueousMaterialField,
+        M1AqueousMaterialPatchState, M1ReferenceWorldError,
     },
     quantity::MaterialQuantityBasis,
 };
@@ -44,8 +45,9 @@ impl fmt::Display for M1EnvironmentConfigurationError {
 impl std::error::Error for M1EnvironmentConfigurationError {}
 
 /// Build the immutable M1 environment configuration from caller-pinned IDs
-/// and a caller-supplied material catalog. The current compatibility wrapper
-/// materializes the approved L-aspartate field only.
+/// and a caller-supplied material catalog. The production reference wrapper
+/// materializes both the approved finite L-aspartate field and the provisional
+/// finite 10 nM glucose field. No uptake or replenishment is implied.
 #[allow(clippy::too_many_arguments)]
 pub fn build_m1_reference_environment_configuration(
     world_id: WorldId,
@@ -54,13 +56,21 @@ pub fn build_m1_reference_environment_configuration(
     configuration_version_id: ConfigurationVersionId,
     model_version_id: ModelVersionId,
     profile_id: ProfileId,
-    material_id: MaterialDefinitionId,
-    material_version: u32,
+    aspartate_material_id: MaterialDefinitionId,
+    aspartate_material_version: u32,
+    glucose_material_id: MaterialDefinitionId,
+    glucose_material_version: u32,
     catalog: &MaterialCatalog,
 ) -> Result<EnvironmentConfiguration<Vec<ConfigurationParameter<()>>>, M1EnvironmentConfigurationError> {
     let aspartate = m1_reference_aspartate_material_field(
-        material_id,
-        material_version,
+        aspartate_material_id,
+        aspartate_material_version,
+        origin,
+        catalog,
+    ).map_err(M1EnvironmentConfigurationError::World)?;
+    let glucose = m1_reference_glucose_material_field(
+        glucose_material_id,
+        glucose_material_version,
         origin,
         catalog,
     ).map_err(M1EnvironmentConfigurationError::World)?;
@@ -71,7 +81,7 @@ pub fn build_m1_reference_environment_configuration(
         configuration_version_id,
         model_version_id,
         profile_id,
-        &[aspartate],
+        &[aspartate, glucose],
         catalog,
     )
 }
@@ -228,24 +238,30 @@ mod tests {
         quantity::{AmountOfSubstanceMol, MaterialQuantity},
     };
 
-    fn fixture_catalog() -> (MaterialCatalog, MaterialDefinitionId) {
-        let id = MaterialDefinitionId::new("fixture:m1-aspartate").unwrap();
-        let definition = MaterialDefinition::new(id.clone(), 3, "L-aspartate")
+    fn fixture_catalog() -> (MaterialCatalog, MaterialDefinitionId, MaterialDefinitionId) {
+        let aspartate_id = MaterialDefinitionId::new("fixture:m1-aspartate").unwrap();
+        let aspartate = MaterialDefinition::new(aspartate_id.clone(), 3, "L-aspartate")
             .unwrap()
             .with_composition(MaterialComposition::ChemicallyDefined(
                 ChemicalComposition::new("CHEBI:29991", None).unwrap(),
             ));
+        let glucose_id = MaterialDefinitionId::new("fixture:m1-glucose").unwrap();
+        let glucose = MaterialDefinition::new(glucose_id.clone(), 4, "D-glucose")
+            .unwrap()
+            .with_composition(MaterialComposition::ChemicallyDefined(
+                ChemicalComposition::new("CHEBI:4167", None).unwrap(),
+            ));
         let catalog = MaterialCatalog::new(
             CatalogVersionId::new("fixture:m1-catalog-v7").unwrap(),
-            vec![definition],
+            vec![aspartate, glucose],
             vec![],
         ).unwrap();
-        (catalog, id)
+        (catalog, aspartate_id, glucose_id)
     }
 
     #[test]
     fn builds_complete_721_patch_configuration_and_run_pins() {
-        let (catalog, material_id) = fixture_catalog();
+        let (catalog, aspartate_id, glucose_id) = fixture_catalog();
         let configuration = build_m1_reference_environment_configuration(
             WorldId::new("world:m1-config-test").unwrap(),
             WorldOrigin::new(0.0, 0.0).unwrap(),
@@ -253,15 +269,19 @@ mod tests {
             ConfigurationVersionId::new("environment:m1-reference:v1").unwrap(),
             ModelVersionId::new("model:m1-reference:v1").unwrap(),
             ProfileId::new("profile:m1-reference").unwrap(),
-            material_id,
+            aspartate_id,
             3,
+            glucose_id,
+            4,
             &catalog,
         ).unwrap();
 
         assert_eq!(configuration.initial_world().patches().len(), 721);
         assert_eq!(configuration.patch_condition_metadata().len(), 721 * 3);
         assert_eq!(configuration.patch_phase_volume_metadata().len(), 721 * 5);
-        assert_eq!(configuration.patch_material_inventory_metadata().len(), 721);
+        assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
+        assert!(configuration.initial_world().patches().iter()
+            .all(|patch| patch.material_inventories().len() == 2));
         assert_eq!(configuration.catalog_version_id(), catalog.version_id());
         configuration.validate_for_run().unwrap();
         configuration.validate_against_catalog(&catalog).unwrap();
@@ -277,7 +297,7 @@ mod tests {
 
     #[test]
     fn rejects_catalog_version_mismatch_without_fallback() {
-        let (catalog, material_id) = fixture_catalog();
+        let (catalog, aspartate_id, glucose_id) = fixture_catalog();
         let configuration = build_m1_reference_environment_configuration(
             WorldId::new("world:m1-config-test").unwrap(),
             WorldOrigin::new(0.0, 0.0).unwrap(),
@@ -285,8 +305,10 @@ mod tests {
             ConfigurationVersionId::new("environment:m1-reference:v1").unwrap(),
             ModelVersionId::new("model:m1-reference:v1").unwrap(),
             ProfileId::new("profile:m1-reference").unwrap(),
-            material_id,
+            aspartate_id,
             3,
+            glucose_id,
+            4,
             &catalog,
         ).unwrap();
         let other_catalog = MaterialCatalog::new(
@@ -302,6 +324,7 @@ mod tests {
             CatalogVersionId::new("test:m1-reference-catalog-v1").unwrap(),
         ).unwrap();
         let material_id = MaterialDefinitionId::new("material:chebi-29991-l-aspartate").unwrap();
+        let glucose_id = MaterialDefinitionId::new("material:glucose").unwrap();
 
         let configuration = build_m1_reference_environment_configuration(
             WorldId::new("world:m1-production-catalog-test").unwrap(),
@@ -312,11 +335,26 @@ mod tests {
             ProfileId::new("profile:m1-reference").unwrap(),
             material_id,
             1,
+            glucose_id.clone(),
+            1,
             &catalog,
         ).unwrap();
 
         assert_eq!(configuration.initial_world().patches().len(), 721);
         assert_eq!(configuration.catalog_version_id(), catalog.version_id());
+        assert_eq!(configuration.patch_material_inventory_metadata().len(), 721 * 2);
+        let glucose_total = configuration.initial_world().patches().iter().map(|patch| {
+            let entry = patch.material_inventories().iter()
+                .find(|entry| entry.material_id() == &glucose_id)
+                .expect("every M1 patch has the finite glucose source entry");
+            let MaterialQuantity::Amount(amount) = entry.quantity() else {
+                panic!("environmental glucose must use molar amount");
+            };
+            assert_eq!(entry.material_version(), 1);
+            assert!((amount.value() - 1.0e-17).abs() < 1.0e-30);
+            amount.value()
+        }).sum::<f64>();
+        assert!((glucose_total - 7.21e-15).abs() < 1.0e-27);
         configuration.validate_for_run().unwrap();
         configuration.validate_against_catalog(&catalog).unwrap();
         let run = crate::configuration::RunConfiguration::new(

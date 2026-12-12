@@ -2563,3 +2563,151 @@ See [M1 project-intent cross-artifact audit](research/M1-PROJECT-INTENT-CROSS-AR
 **Checklist effect:** no task is marked complete, reopened or scientifically reapproved by this audit. The next work is to resolve the MReB inventory conflict, review membrane composition applicability, preserve and close the approved D1 passive route, then continue production founder closure. Do not create a PTS implementation.
 
 **Board synchronization:** the authoritative tldraw board was located but the editor did not connect for read-back. No board edits were made. This roadmap addendum and repository audit are not declared board-synchronized; the live board must be read before the cross-artifact synchronization gate can close.
+
+
+## 2026-12-12 — Provisional Founder starting configuration
+
+The user approved an evidence-based estimate-and-test approach. The first provisional T0 candidate is recorded in [M1 Provisional Founder Starting Configuration v0.1](research/M1-PROVISIONAL-FOUNDER-STARTING-CONFIGURATION-2026-12-12.md), with sources, assumptions, confidence and sensitivity values. This is a completed documentation/configuration-selection step only; it does not mean the values are wired into the production initializer or that M1 is demonstrated.
+
+**Newly assigned provisional values:** freshwater glucose field (10 nM nominal); ATP reserve (3.5 mM nominal and derived finite amount); membrane lipid count/headgroup split; PG whole-wall comparator thickness, cross-link index and mass estimate; MReB scaffold contour-equivalent estimate from native E. coli polymer imaging; finite UndP/UndPP carrier hypothesis; and wet PG mechanical comparator properties. The unsupported heterologous 50% MReB polymerization fraction is excluded.
+
+**Next implementation tasks, in dependency order:**
+- [ ] Bind the selected values and provenance to existing profile-owned M1 T0 inputs; add the coarse-grained other-lipid family identity without inventing acyl-chain species.
+- [ ] Derive and validate the exact PG regional partition from the existing body-geometry regions; preserve exact parent/region conservation.
+- [ ] Close the approved passive D1 realizer at the selected freshwater glucose level. Do not substitute PTS, proton symport or ATP-driven uptake.
+- [ ] Complete the finite D6 precursor/cofactor budget and compatible source path; reuse existing material and reaction machinery.
+- [ ] Supply the missing production capability definitions/instances, genome/R10 carrier and finite acquired stock.
+- [ ] Complete D3 product disposition and D7 PG assembly/turnover.
+- [ ] Calibrate and execute the existing transverse-bending damage model, then demonstrate finite D6/D7/D8 PG repair.
+- [ ] Initialize and publish one Founder into the existing 721-patch world; execute biology and render the actual Founder, structures, material state, damage and repair from authoritative Rust state.
+
+The browser/WASM environment bridge is already implemented and automated-browser-tested; the current page truthfully displays the 721-patch world and zero organisms. The remaining renderer work is Founder publication and visible organism/structure projection, not building the environment bridge again.
+
+M1 remains **NOT DEMONSTRATED**. The provisional values are hypotheses to test, not evidence of viability.
+
+## 2026-12-12 — Material parameter range binding increment
+
+The existing MaterialQuantityParameterRange now binds an exact material ID and catalog version, and validates the actual MaterialInventoryEntry supplied from its existing owner against identity, version, quantity basis and configured interval. This reuses the existing inventory and range types; it adds no parallel owner or inventory system.
+
+The four core inventory-binding regression tests passed in CI run #48982374096 at commit f128bb96499d2a7be1388f29d4ecf3d54dc79467 (Rust and GUI jobs). One additional zero-version regression test and a documentation comment were committed afterward; they are not yet verified on the current head.
+
+**Still open:** instantiate the M1 provisional ranges for the actual membrane/PG/MReB/carrier entries; pass and validate them in the strict Founder T0 initializer; compare required parameter IDs against a profile-owned declaration set; retain the realized parameter-value link with the run/Founder state; and add the coupled constraints that existing structure/ownership validators do not already cover. The required flag on an individual range is still declaration metadata and does not detect an omitted required range by itself.
+
+## 2026-12-12 — Materialize the provisional finite glucose field
+
+The canonical M1 environment configuration now includes both the approved finite L-aspartate source field and the provisional 10 nM D-glucose field. The glucose helper verifies exact catalog ID/version and ChEBI:4167 identity, converts the concentration using the configured 1.0 nL aqueous patch volume, and materializes one finite aqueous inventory in each of the 721 patches. The resulting world stock is 1.0e-17 mol per patch and 7.21e-15 mol total. The field is not replenished and does not enable D1 uptake.
+
+Tests were added for exact chemical identity, finite per-patch amounts, total stock and canonical configuration integration. This advances the environment T0 configuration; it does not initialize a Founder or demonstrate glucose uptake.
+
+## 2026-12-12 — Bind provisional structural values and ranges to Founder initialization
+
+The M1 catalog now includes the coarse-grained other-membrane-lipid-family token needed to avoid inventing a PE/cardiolipin split. A typed T0 builder assembles the nominal membrane inventory (11,256,000 PG-family and 5,544,000 other-family equivalents), the 32.8 fg PG mass candidate, an exact one-region PG partition, and the 150,000-equivalent finite carrier pool. A paired range builder creates profile-scoped evidence records for those exact material identities/versions.
+
+The strict M1 Founder initializer now requires one matching required range for every actual structural material and the total carrier pool. It validates profile scope, exact material identity/version, quantity basis and interval membership, and retains the ranges on the initialization result. Tests cover the structural values, parameter ranges, exact catalog versions, missing range coverage and profile mismatch.
+
+**Still blocking a publishable Founder:** MReB scaffold composition/organization remains unresolved in the approved profile reference. The 716-equivalent cross-study estimate is exploratory only and is not wired into the Founder. The D1 passive uptake realizer, eleven non-FM06 execution-ready capability definitions/instances, exact genome/R10 stock, D6 production precursor route/cofactors, D3 product disposition, and complete damage/repair operation also remain open. The new builders produce valid candidate inputs, not a complete Founder or M1 demonstration.
+
+### Verification note — CI run 48984474419
+
+The first CI run for this integration was on pre-fix head `88ce2fc265e3f80049cbb87bca7bd0a604d28a6d`. Rust formatting completed, but clippy/tests stopped at a moved `glucose_id` in the canonical configuration test. The GUI build independently found that the browser bridge still called the environment builder with the old argument list; the browser smoke test then could not start because the WASM build failed. Both compile issues were corrected in later commits. The latest head at this note is `81e400d754001285e65baf3d0a9c12a604f03435`, for which no workflow run is currently associated. Therefore current code is **not yet verified**; rerun full Rust and GUI CI on the latest head before treating this integration as complete.
+
+## 2026-12-12 — Render both finite environmental source fields
+
+The renderer now projects and displays the actual glucose inventories already present in the Rust world. Each patch shows uniform D-glucose stock as a blue outer marker and relative L-aspartate stock as a teal inner marker. The inspector reports the authoritative per-patch and total glucose amounts. The browser regression checks 721 patch groups, both map layers, 1.000e-17 mol per patch and 7.210e-15 mol total.
+
+Exact-head CI run #48984934240 passed Rust fmt, Clippy, 645 workspace tests, WASM build/smoke test, GUI production build and browser smoke test. The browser still correctly reports zero Founder organisms. This is environment visibility, not Founder rendering or M1 acceptance.
+
+## 2026-12-12 — D1 passive-facilitated uptake rate-law primitive
+
+D1 previously checked eligibility (exact substrate identity/version, inward activity gradient, external/internal free-substrate snapshots, membrane area, capability expression and functional realizer), but its acquisition proposal still required an independently supplied molar amount. The response-law ID was only a label.
+
+A profile-scoped passive-facilitated rate law now calculates the amount from measured external/internal free concentrations, evidence-backed Km and Vmax-per-dry-mass, dry mass, relative expression and an explicit TimeSeconds operation duration. It uses a reversible occupancy-difference model, retains the law/evidence/duration on the snapshot-pinned proposal, and caps transfer at the actual finite external stock. It does not debit ATP. Zero internal glucose activity is now valid at Founder startup.
+
+The provisional comparator uses Weisser et al. (1995) Glf kinetics (Km 4.1 mM; Vmax 75 nmol/min/mg dry mass at 15 C). At 10 nM, 200 fg dry mass, relative expression 1.0 and a one-second operation, the model predicts about 6.10e-25 mol/s (0.37 molecules/s). This is a very low flux: about 20 days to import enough glucose to generate the nominal ATP reserve at 2 ATP/glucose, assuming constant external concentration and no other constraints. This is a model estimate, not a viability result. The Bifidobacterium passive-facilitator comparator has even lower affinity (Kt 14.8 ± 3.4 mM), reinforcing that the selected freshwater glucose concentration may be too low for known passive facilitators.
+
+**Still open:** the simulation clock currently advances integer ticks without physical duration. The rate-law primitive accepts explicit seconds, but the scheduler does not yet supply a duration per operation. M1 transporter expression normalization and a production D1 capability instance are also unresolved. Do not increase glucose concentration or substitute an active transporter without evidence and approval.
+
+
+### Verification — exact head f3273ded63a622f9c3fdf17fe4f31d27f8133b7a
+
+CI run #48985908512 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 651 tests passed, zero failed
+- WASM compilation/smoke
+- GUI production build
+- Playwright browser smoke: 721 authoritative patch groups, tick 0→1, glucose/aspartate layers and exact glucose quantities visible; Founder count zero.
+
+This verifies the implementation primitives and browser projection, not D1 production operation or M1 viability.
+
+## 2026-12-12 — Bind provisional ATP reserve to Founder T0
+
+The provisional 3.5 mM ATP concentration at the 200 fg nominal dry-mass point corresponds to 2.10 × 10⁻¹⁸ mol using the documented 0.600 fL intracellular aqueous volume. The M1 baseline now builds the authoritative `AtpReserve` and its profile-scoped `ConfigurationParameter` from the same typed value. The strict Founder initializer requires the parameter to be required and profile-matched, validates that its value exactly matches the organism's one ATP reserve, and retains the parameter with the initialized result. This is evidence/provenance binding, not a bootstrap-feasibility or self-maintenance pass.
+
+**Unified configuration:** `M1FounderStructuralEnergyT0Bundle` now assembles the exact-version membrane/PG/carrier inputs, their matching material parameter ranges, and the ATP reserve/parameter pair into one profile-scoped T0 package. MReB remains caller-supplied and unresolved by default, so the bundle cannot silently pass the strict initializer without a defensible MReB composition.
+
+**Verification:** CI run #48987136203 passed at code commit `6f81607a341a1dde6e3ea6f511a071262a779141`: Rust formatting, Clippy with warnings denied, all workspace tests, GUI typecheck/build and browser smoke. This includes the ATP binding and combined structural-energy bundle tests. The PR branch subsequently advanced with additional capability-layer changes; those later changes are not covered by this exact-head CI run.
+
+**Next:** determine whether the existing MReB evidence is sufficient to select a bounded provisional scaffold composition for T0 without pretending it establishes load-bearing resistance. Keep the resistance calculation blocked until material/geometry evidence supports it.
+
+## 2026-12-12 — Canonical M1 D6 precursor/NADPH route composition
+
+The canonical M1 profile factory now composes the existing 12 PG-precursor transformations (four Glm plus eight mDAP) with the existing four-step oxidative PPP NADPH regeneration route. The combined profile requires 16 transformations, 15 catalytic capability definitions (11 FM06 PG enzymes and four FM10 oxidative-PPP enzymes), and 18 explicit material handoffs. Cross-pathway handoffs bind ZWF→Asd NADPH, GND→DapB NADPH, and GlmS L-glutamate→DapC L-glutamate. The profile factory supplies these curated FM06/FM10 definitions; ten other machinery capability definitions remain caller-supplied. Total required capabilities remain 25.
+
+The oxidative-PPP steps now have exact capability IDs and the correct FM10 machinery class. The pathway builders append to existing profile transformations/dependencies rather than replacing caller-supplied content.
+
+**Boundary:** this closes pathway identity and capability definitions only. It does not establish executable D6 flux, finite source quantities, enzyme abundance, reaction extents or viability. Still missing finite sources include F6P, glutamine, acetyl-CoA, UTP, L-aspartate, pyruvate, succinyl-CoA and NADP+, plus Mg2+, PLP and Zn2+ cofactors. GlmU's UTP input has no connected synthesis/salvage route or assigned finite starting quantity. PG assembly beyond UDP-GlcNAc and meso-DAP (UDP-MurNAc-pentapeptide, lipid II, carrier cycling, translocation, polymerization and cross-linking) remains open.
+
+**ATP accounting correction:** the previously noted possible double debit is resolved by the existing runtime contract and regression test: ATP material stoichiometry plus its matching per-extent ATP specification debit the authoritative ATP reserve once and credit ADP once. This is software accounting verification only.
+
+
+### Verification — D6 profile integration code head 4063fc421bf1d9851c977dfec2a5fe581d1db495
+
+CI run #48986921512 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 655 tests passed, zero failed
+- GUI production build and Playwright browser smoke test
+- Browser: 721 authoritative SVG patches rendered, tick advanced 0→1, Founder count remained zero.
+
+This verifies the D1 kinetic primitive, D6 profile composition, structural parameter binding and renderer projection contracts. It does not establish an initialized Founder, production D6 flux, or M1 viability.
+
+
+## 2026-12-12 — Canonical D1 capability included in M1 profile
+
+The canonical M1 profile factory now supplies the approved FM02 passive-glucose capability definition itself, pinned to the same response-law ID/version used by the executable D1 rate-law primitive. It accepts exact glucose material version 1 and explicitly excludes PTS, proton symport and ATP-driven uptake. Caller-supplied FM02 definitions are rejected to prevent duplicate or conflicting D1 mechanisms.
+
+The canonical profile now supplies FM02 D1 plus the 15 curated FM06/FM10 catalytic capabilities. Nine other machinery capability definitions remain caller-supplied; total required capability definitions remain 25.
+
+**Still open:** the physical membrane-protein material and quantity that realizes D1, its actual capability instance/expression, and scheduler-supplied physical duration. A capability definition is not a functioning transporter.
+
+
+### Verification — exact head a614d6953f1d9410865a99796dea30e1549e7952
+
+CI run #48987430529 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 658 tests passed, zero failed
+- GUI production build and Playwright browser smoke
+
+Browser smoke confirms 721 authoritative SVG patches, tick 0→1, glucose/aspartate layers and exact glucose quantities; Founder count remains zero. This verifies the canonical D1 capability/profile binding, D6/oxPPP pathway composition and structural parameter contracts, not a production Founder or M1 viability.
+
+
+## 2026-12-12 — Provisional MReB scaffold T0 value integrated
+
+The evidence review identified that native E. coli MReB filaments are antiparallel double-stranded. The earlier 716 count was a single-strand contour-equivalent and understated the structural monomer count. The first-run T0 candidate is now 1,432 MReB monomer-equivalents (7.3 polymers × 500 nm ÷ 5.1 nm × two strands), with a 938–1,974 sensitivity interval propagated from the 328–690 nm mutant-length bracket.
+
+The provisional structural-energy bundle now builds the exact material identity/version entry and matching profile-scoped range. The strict initializer validates this entry like the membrane, PG and carrier quantities. The separate 17,000-molecule total-cellular comparator is not seeded; no soluble MReB pool is initialized, avoiding duplicate ownership. The E. coli K-12 protein identity is used only as a single-protein mechanism comparator for synthetic M1, not as a whole-organism template.
+
+**Still unresolved:** higher-order bundle multiplicity, filament segment locations/lengths/pitch, membrane attachment, section modulus, load share and mechanical resistance. The scaffold count does not by itself establish those properties. This supersedes the earlier 716-equivalent exploratory-only and unresolved-T0 statements.
+
+
+### Verification — exact head adfe1e514b91c5172f1cf14f190480d28b7badb0
+
+CI run #48988593197 passed:
+- cargo fmt
+- cargo clippy --workspace --all-targets -- -D warnings
+- cargo test --workspace: 660 tests passed, zero failed
+- GUI production build and Playwright browser smoke
+
+The structural-energy bundle now supplies and validates the MReB 1,432-equivalent T0 point and 938–1,974 range. Browser smoke confirms 721 authoritative SVG patches and tick advancement; Founder count remains zero. This is software verification, not an initialized Founder or M1 viability demonstration.

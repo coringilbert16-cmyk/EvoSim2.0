@@ -6,11 +6,16 @@
 //! substrate set, or numeric kinetic parameter for M1.
 
 use crate::{
-    configuration::{ParameterProvenance, ParameterStatus},
+    configuration::{ParameterEvidence, ParameterProvenance, ParameterStatus},
     environment::Patch,
     identity::{CapabilityId, MaterialDefinitionId, OrganismId, PatchId, ProfileId, SnapshotId, StructureId, TransformationDefinitionId},
     organism::{FunctionalMachineryClass, FunctionalRealizerCondition, FunctionalRealizerState, OrganismCytosolState},
-    quantity::{AmountOfSubstanceMol, AreaSquareMetre, ConcentrationInterval, MaterialQuantity, MaterialQuantityInterval, VolumeCubicMetre, VolumeInterval},
+    quantity::{
+        AmountOfSubstanceMol, AreaSquareMetre, ConcentrationInterval,
+        ConcentrationMolPerCubicMetre, MassKg, MaterialQuantity,
+        MaterialQuantityInterval, MolarRatePerKilogramSecond, TimeSeconds,
+        VolumeCubicMetre, VolumeInterval,
+    },
 };
 
 /// A profile-scoped evidence value. Unresolved values carry provenance but no
@@ -786,7 +791,7 @@ impl ChemicalActivityGradientState {
                 return Err(CapabilityDefinitionError::ActivityUnitMismatch);
             }
             if let Some(value) = evidence.value() {
-                if !value.is_finite() || *value <= 0.0 {
+                if !value.is_finite() || *value < 0.0 {
                     return Err(CapabilityDefinitionError::InvalidChemicalActivity);
                 }
             }
@@ -964,9 +969,301 @@ impl D1EvaluationResult {
 }
 
 
-/// A revision-pinned D1 proposal created only from an Eligible evaluation and
-/// an independently evidenced molar uptake amount. The amount is not inferred
-/// from a response-law label or a free-substrate gradient.
+/// Canonical M1 D1 capability declaration: ATP-neutral passive/facilitated
+/// glucose uptake across the cytoplasmic membrane. The response-law identity
+/// is pinned to the executable D1 rate-law primitive below; this does not
+/// select a named transporter protein or imply active transport.
+pub fn m1_d1_passive_glucose_capability(
+    profile: &ProfileId,
+) -> CapabilityRealizerDefinition {
+    let glucose = MaterialDefinitionId::new("material:glucose")
+        .expect("canonical M1 glucose material identity");
+    let accepted_substrates = EvidenceValue::new(
+        ParameterStatus::Approved,
+        Some(vec![
+            CapabilitySubstrateReference::new(glucose, 1)
+                .expect("canonical M1 glucose material version"),
+        ]),
+        ParameterProvenance::new(
+            "material identity/version",
+            "M1 approved D1 passive glucose substrate",
+            "D1 accepts free glucose by passive/facilitated transport; no PTS, proton symport or ATP-driven uptake is selected.",
+            profile.clone(),
+        ).expect("canonical M1 D1 substrate provenance"),
+        profile,
+    ).expect("canonical M1 D1 substrate evidence");
+    let response_law = EvidenceValue::new(
+        ParameterStatus::Approved,
+        Some(TransportResponseLawReference::new(
+            "law:passive-facilitated-glucose",
+            1,
+            "profile-configured ATP-neutral passive glucose transport",
+        ).expect("canonical M1 D1 response-law reference")),
+        ParameterProvenance::new(
+            "response-law identity/version",
+            "M1 approved D1 passive-facilitated transport contract",
+            "The pinned law calculates uptake from the inward free-glucose gradient and evidence-backed facilitated-diffusion kinetics; it has exactly zero direct ATP effect.",
+            profile.clone(),
+        ).expect("canonical M1 D1 response-law provenance"),
+        profile,
+    ).expect("canonical M1 D1 response-law evidence");
+    CapabilityRealizerDefinition::new(
+        CapabilityId::new("capability:d1-passive-glucose")
+            .expect("canonical M1 D1 capability identity"),
+        1,
+        profile.clone(),
+        FunctionalMachineryClass::Fm02GlucoseAcquisition,
+        accepted_substrates,
+        response_law,
+    ).expect("canonical M1 D1 capability definition")
+}
+
+/// Provisional, profile-scoped reversible facilitated-diffusion kinetics.
+/// The rate law uses the difference in fractional transporter occupancy:
+/// Vmax_specific × dry_mass × expression ×
+/// (Cout/(Km+Cout) - Cin/(Km+Cin)). This is a symmetric reversible
+/// Michaelis-Menten-style model assumption, not a fitted equation from the
+/// comparator studies. Its parameters retain separate evidence records.
+#[derive(Debug, Clone, PartialEq)]
+pub struct D1PassiveFacilitatedRateLaw {
+    law_id: String,
+    law_version: u32,
+    profile_id: ProfileId,
+    km: EvidenceValue<ConcentrationMolPerCubicMetre>,
+    vmax_per_dry_mass: EvidenceValue<MolarRatePerKilogramSecond>,
+    km_evidence: ParameterEvidence,
+    vmax_evidence: ParameterEvidence,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum D1KineticError {
+    InvalidLawReference,
+    ProfileScopeMismatch,
+    ParameterNotExecutionReady,
+    ParameterUnitMismatch,
+    ParameterValueInvalid,
+    ParameterEvidenceIncomplete,
+    ResponseLawMismatch,
+    DryMassNotExecutionReady,
+    DryMassUnitMismatch,
+    DurationNotPositive,
+    ConcentrationUnresolved,
+    ConcentrationGradientNotInward,
+    ExpressionNotExecutionReady,
+    RateNotFinite,
+    ExternalFreeAmountUnresolved,
+    AmountEvidenceInvalid,
+}
+
+impl std::fmt::Display for D1KineticError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::InvalidLawReference => "D1 kinetic law identity/version is invalid",
+            Self::ProfileScopeMismatch => "D1 kinetic parameters do not match the selected profile",
+            Self::ParameterNotExecutionReady => "D1 kinetic parameters are not execution-ready",
+            Self::ParameterUnitMismatch => "D1 kinetic parameter unit does not match its physical quantity",
+            Self::ParameterValueInvalid => "D1 kinetic parameter must be finite and positive",
+            Self::ParameterEvidenceIncomplete => "D1 kinetic parameter evidence is incomplete",
+            Self::ResponseLawMismatch => "D1 kinetic law does not match the capability's pinned response-law reference",
+            Self::DryMassNotExecutionReady => "D1 dry-mass evidence is not execution-ready",
+            Self::DryMassUnitMismatch => "D1 dry-mass evidence must use kg",
+            Self::DurationNotPositive => "D1 operation duration must be finite and positive",
+            Self::ConcentrationUnresolved => "D1 external or internal glucose concentration is unresolved",
+            Self::ConcentrationGradientNotInward => "D1 passive uptake requires a positive inward concentration gradient",
+            Self::ExpressionNotExecutionReady => "D1 transporter expression/abundance is unresolved or absent",
+            Self::RateNotFinite => "D1 facilitated transport amount is non-finite or non-positive",
+            Self::ExternalFreeAmountUnresolved => "D1 free external glucose amount is unresolved",
+            Self::AmountEvidenceInvalid => "D1 calculated uptake amount evidence could not be constructed",
+        })
+    }
+}
+impl std::error::Error for D1KineticError {}
+
+impl D1PassiveFacilitatedRateLaw {
+    pub fn new(
+        law_id: impl Into<String>,
+        law_version: u32,
+        profile_id: ProfileId,
+        km: EvidenceValue<ConcentrationMolPerCubicMetre>,
+        vmax_per_dry_mass: EvidenceValue<MolarRatePerKilogramSecond>,
+        km_evidence: ParameterEvidence,
+        vmax_evidence: ParameterEvidence,
+    ) -> Result<Self, D1KineticError> {
+        let law_id = law_id.into();
+        if law_id.trim().is_empty() || law_version == 0 {
+            return Err(D1KineticError::InvalidLawReference);
+        }
+        if km.provenance().profile_scope() != &profile_id
+            || vmax_per_dry_mass.provenance().profile_scope() != &profile_id
+        {
+            return Err(D1KineticError::ProfileScopeMismatch);
+        }
+        if km.provenance().unit_symbol() != ConcentrationMolPerCubicMetre::unit()
+            || vmax_per_dry_mass.provenance().unit_symbol() != MolarRatePerKilogramSecond::unit()
+        {
+            return Err(D1KineticError::ParameterUnitMismatch);
+        }
+        if !km.is_execution_ready() || !vmax_per_dry_mass.is_execution_ready() {
+            return Err(D1KineticError::ParameterNotExecutionReady);
+        }
+        if km.value().is_none_or(|value| !value.value().is_finite() || value.value() <= 0.0)
+            || vmax_per_dry_mass.value().is_none_or(|value| !value.value().is_finite() || value.value() <= 0.0)
+        {
+            return Err(D1KineticError::ParameterValueInvalid);
+        }
+        if km_evidence.validate().is_err() || vmax_evidence.validate().is_err() {
+            return Err(D1KineticError::ParameterEvidenceIncomplete);
+        }
+        Ok(Self {
+            law_id,
+            law_version,
+            profile_id,
+            km,
+            vmax_per_dry_mass,
+            km_evidence,
+            vmax_evidence,
+        })
+    }
+
+    pub fn law_id(&self) -> &str { &self.law_id }
+    pub const fn law_version(&self) -> u32 { self.law_version }
+    pub fn km(&self) -> &EvidenceValue<ConcentrationMolPerCubicMetre> { &self.km }
+    pub fn vmax_per_dry_mass(&self) -> &EvidenceValue<MolarRatePerKilogramSecond> {
+        &self.vmax_per_dry_mass
+    }
+    pub fn km_evidence(&self) -> &ParameterEvidence { &self.km_evidence }
+    pub fn vmax_evidence(&self) -> &ParameterEvidence { &self.vmax_evidence }
+
+    pub fn calculate_amount(
+        &self,
+        context: &D1EvaluationContext<'_>,
+        dry_mass: &EvidenceValue<MassKg>,
+        duration: TimeSeconds,
+    ) -> Result<EvidenceValue<AmountOfSubstanceMol>, D1KineticError> {
+        if context.definition.profile_id() != &self.profile_id {
+            return Err(D1KineticError::ProfileScopeMismatch);
+        }
+        let response_law = context.definition.response_law().value()
+            .ok_or(D1KineticError::ResponseLawMismatch)?;
+        if response_law.law_id() != self.law_id
+            || response_law.law_version() != self.law_version
+        {
+            return Err(D1KineticError::ResponseLawMismatch);
+        }
+        let external_concentration = context.free_substrate.external()
+            .concentration_mol_per_m3().ok_or(D1KineticError::ConcentrationUnresolved)?;
+        let internal_concentration = context.free_substrate.internal()
+            .concentration_mol_per_m3().ok_or(D1KineticError::ConcentrationUnresolved)?;
+        let expression = context.instance.expression().relative_abundance()
+            .ok_or(D1KineticError::ExpressionNotExecutionReady)?;
+        let external_free_amount = context.free_substrate.external().amount()
+            .ok_or(D1KineticError::ExternalFreeAmountUnresolved)?;
+        self.calculate_amount_for_conditions(
+            ConcentrationMolPerCubicMetre::new(external_concentration)
+                .map_err(|_| D1KineticError::ConcentrationUnresolved)?,
+            ConcentrationMolPerCubicMetre::new(internal_concentration)
+                .map_err(|_| D1KineticError::ConcentrationUnresolved)?,
+            dry_mass,
+            expression,
+            duration,
+            external_free_amount,
+        )
+    }
+
+    /// Evaluate the reversible occupancy-difference law for a bounded
+    /// external/internal free-concentration pair. Focused kinetic tests use
+    /// this method; production D1 proposals should call calculate_amount,
+    /// which binds concentrations and law reference to a snapshot-pinned
+    /// D1 evaluation.
+    pub fn calculate_amount_for_conditions(
+        &self,
+        external_concentration: ConcentrationMolPerCubicMetre,
+        internal_concentration: ConcentrationMolPerCubicMetre,
+        dry_mass: &EvidenceValue<MassKg>,
+        expression_scale: f64,
+        duration: TimeSeconds,
+        external_free_amount: AmountOfSubstanceMol,
+    ) -> Result<EvidenceValue<AmountOfSubstanceMol>, D1KineticError> {
+        if !dry_mass.is_execution_ready() {
+            return Err(D1KineticError::DryMassNotExecutionReady);
+        }
+        if dry_mass.provenance().profile_scope() != &self.profile_id {
+            return Err(D1KineticError::ProfileScopeMismatch);
+        }
+        if dry_mass.provenance().unit_symbol() != MassKg::unit() {
+            return Err(D1KineticError::DryMassUnitMismatch);
+        }
+        let dry_mass_value = dry_mass.value()
+            .ok_or(D1KineticError::DryMassNotExecutionReady)?.value();
+        if !dry_mass_value.is_finite() || dry_mass_value <= 0.0
+            || !duration.value().is_finite() || duration.value() <= 0.0
+        {
+            return Err(D1KineticError::DurationNotPositive);
+        }
+        let external_concentration = external_concentration.value();
+        let internal_concentration = internal_concentration.value();
+        if !external_concentration.is_finite() || external_concentration < 0.0
+            || !internal_concentration.is_finite() || internal_concentration < 0.0
+        {
+            return Err(D1KineticError::ConcentrationUnresolved);
+        }
+        if external_concentration <= internal_concentration {
+            return Err(D1KineticError::ConcentrationGradientNotInward);
+        }
+        if !expression_scale.is_finite() || expression_scale <= 0.0 {
+            return Err(D1KineticError::ExpressionNotExecutionReady);
+        }
+        let km = self.km.value().ok_or(D1KineticError::ParameterNotExecutionReady)?.value();
+        let occupancy_difference =
+            external_concentration / (km + external_concentration)
+                - internal_concentration / (km + internal_concentration);
+        let vmax = self.vmax_per_dry_mass.value()
+            .ok_or(D1KineticError::ParameterNotExecutionReady)?.value();
+        let rate = vmax * dry_mass_value * expression_scale * occupancy_difference;
+        let amount_value = (rate * duration.value()).min(external_free_amount.value());
+        if !amount_value.is_finite() || amount_value <= 0.0 {
+            return Err(D1KineticError::RateNotFinite);
+        }
+        let amount = AmountOfSubstanceMol::new(amount_value)
+            .map_err(|_| D1KineticError::RateNotFinite)?;
+        let rationale = format!(
+            "Reversible facilitated-diffusion occupancy-difference model; Km={} mol/m^3; Vmax_specific={} mol/(s*kg); dry_mass={} kg; expression_scale={}; duration={} s; free concentration gradient {}→{} mol/m^3. Model equation is an explicit assumption, not a measured kinetic equation.",
+            km, vmax, dry_mass_value, expression_scale, duration.value(),
+            external_concentration, internal_concentration,
+        );
+        let provenance = ParameterProvenance::new(
+            "mol",
+            format!("derived:{}@{}", self.law_id, self.law_version),
+            rationale,
+            self.profile_id.clone(),
+        ).map_err(|_| D1KineticError::AmountEvidenceInvalid)?;
+        EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(amount),
+            provenance,
+            &self.profile_id,
+        ).map_err(|_| D1KineticError::AmountEvidenceInvalid)
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum D1RateProposalError {
+    Kinetics(D1KineticError),
+    Proposal(D1ProposalError),
+}
+impl std::fmt::Display for D1RateProposalError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Kinetics(error) => write!(f, "D1 passive-facilitated rate calculation failed: {error}"),
+            Self::Proposal(error) => write!(f, "D1 acquisition proposal validation failed: {error}"),
+        }
+    }
+}
+impl std::error::Error for D1RateProposalError {}
+
+/// A revision-pinned D1 proposal created only from an Eligible evaluation
+/// and either an independently evidenced amount or the explicit passive-rate
+/// calculation below. The response-law label alone never supplies kinetics.
 #[derive(Debug, Clone, PartialEq)]
 pub struct D1AcquisitionProposal {
     snapshot_id: SnapshotId,
@@ -983,6 +1280,8 @@ pub struct D1AcquisitionProposal {
     material_id: MaterialDefinitionId,
     material_version: u32,
     amount: EvidenceValue<AmountOfSubstanceMol>,
+    elapsed_time_seconds: Option<TimeSeconds>,
+    rate_law: Option<D1PassiveFacilitatedRateLaw>,
 }
 
 impl D1AcquisitionProposal {
@@ -1047,7 +1346,28 @@ impl D1AcquisitionProposal {
             material_id,
             material_version,
             amount,
+            elapsed_time_seconds: None,
+            rate_law: None,
         })
+    }
+
+    /// Build a D1 proposal from the pinned passive-facilitated rate law and
+    /// an explicit physical operation duration. The duration is retained on
+    /// the proposal; it is not inferred from the engine's discrete tick.
+    pub fn from_passive_facilitated_rate(
+        context: &D1EvaluationContext<'_>,
+        evaluation: &D1EvaluationResult,
+        kinetics: &D1PassiveFacilitatedRateLaw,
+        dry_mass: &EvidenceValue<MassKg>,
+        duration: TimeSeconds,
+    ) -> Result<Self, D1RateProposalError> {
+        let amount = kinetics.calculate_amount(context, dry_mass, duration)
+            .map_err(D1RateProposalError::Kinetics)?;
+        let mut proposal = Self::from_evaluation(context, evaluation, amount)
+            .map_err(D1RateProposalError::Proposal)?;
+        proposal.elapsed_time_seconds = Some(duration);
+        proposal.rate_law = Some(kinetics.clone());
+        Ok(proposal)
     }
 
     pub fn snapshot_id(&self) -> &SnapshotId { &self.snapshot_id }
@@ -1064,6 +1384,12 @@ impl D1AcquisitionProposal {
     pub fn material_id(&self) -> &MaterialDefinitionId { &self.material_id }
     pub const fn material_version(&self) -> u32 { self.material_version }
     pub fn amount(&self) -> &EvidenceValue<AmountOfSubstanceMol> { &self.amount }
+    pub const fn elapsed_time_seconds(&self) -> Option<TimeSeconds> {
+        self.elapsed_time_seconds
+    }
+    pub fn rate_law(&self) -> Option<&D1PassiveFacilitatedRateLaw> {
+        self.rate_law.as_ref()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1432,7 +1758,7 @@ impl std::fmt::Display for CapabilityDefinitionError {
             Self::ExternalInventoryAmountBasisMismatch => f.write_str("external substrate cannot be compared with aqueous stock unless both use amount-of-substance units"),
             Self::InternalSubstrateUnresolved => f.write_str("internal substrate requires execution-ready organism-owned cytosol amount and volume evidence"),
             Self::ActivityUnitMismatch => f.write_str("chemical activity evidence must be dimensionless"),
-            Self::InvalidChemicalActivity => f.write_str("chemical activity must be finite and positive"),
+            Self::InvalidChemicalActivity => f.write_str("chemical activity must be finite and nonnegative"),
         }
     }
 }
@@ -1599,6 +1925,13 @@ mod tests {
     }
 
     fn patch_with_aqueous_glucose(quantity: MaterialQuantity) -> Patch {
+        patch_with_aqueous_glucose_and_volume(quantity, 2.0)
+    }
+
+    fn patch_with_aqueous_glucose_and_volume(
+        quantity: MaterialQuantity,
+        aqueous_volume_m3: f64,
+    ) -> Patch {
         use crate::environment::{EnvironmentalConditions, PatchCoordinate, PatchPhaseVolumes, PatchMaterialPhase};
         use crate::identity::PatchId;
         use crate::material::MaterialInventoryEntry;
@@ -1606,7 +1939,7 @@ mod tests {
 
         let glucose = MaterialDefinitionId::new("material:glucose").unwrap();
         let inventory = MaterialInventoryEntry::new(glucose.clone(), 1, quantity).unwrap();
-        let aqueous_volume = VolumeCubicMetre::new(2.0).unwrap();
+        let aqueous_volume = VolumeCubicMetre::new(aqueous_volume_m3).unwrap();
         let phase_volumes = PatchPhaseVolumes::new(
             aqueous_volume,
             VolumeCubicMetre::new(0.0).unwrap(),
@@ -1631,6 +1964,24 @@ mod tests {
                     glucose, 1, PatchMaterialPhase::Aqueous, quantity,
                 ).unwrap(),
             ]).unwrap()
+    }
+
+    fn internal_free_state(
+        profile: &ProfileId,
+        amount_mol: f64,
+        volume_m3: f64,
+    ) -> CompartmentFreeSubstrateState {
+        use crate::quantity::{AmountOfSubstanceMol, VolumeCubicMetre};
+        CompartmentFreeSubstrateState::new(
+            SubstrateCompartment::InternalCytosol,
+            profile.clone(),
+            Some(MaterialDefinitionId::new("material:glucose").unwrap()),
+            Some(1),
+            Some(AmountOfSubstanceMol::new(amount_mol).unwrap()),
+            Some(VolumeCubicMetre::new(volume_m3).unwrap()),
+            provenance(profile, "mol"),
+            provenance(profile, "m^3"),
+        ).unwrap()
     }
 
     fn external_free_state(
@@ -2735,4 +3086,303 @@ mod tests {
             Err(CapabilityDefinitionError::DuplicateSubstrate)
         );
     }
+    #[test]
+    fn d1_activity_gradient_accepts_zero_internal_activity_at_founder_startup() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let gradient = ChemicalActivityGradientState::new(
+            profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(1.0e-8),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(0.0),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+        ).unwrap();
+
+        assert_eq!(gradient.external_minus_internal(), Some(1.0e-8));
+        assert!(gradient.is_resolved());
+    }
+
+    #[test]
+    fn d1_activity_gradient_still_rejects_negative_activity() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        assert_eq!(
+            ChemicalActivityGradientState::new(
+                profile.clone(),
+                MaterialDefinitionId::new("material:glucose").unwrap(),
+                1,
+                EvidenceValue::new(
+                    ParameterStatus::Derived,
+                    Some(1.0e-8),
+                    provenance(&profile, "1"),
+                    &profile,
+                ).unwrap(),
+                EvidenceValue::new(
+                    ParameterStatus::Derived,
+                    Some(-1.0e-8),
+                    provenance(&profile, "1"),
+                    &profile,
+                ).unwrap(),
+            ).unwrap_err(),
+            CapabilityDefinitionError::InvalidChemicalActivity
+        );
+    }
+
+    fn provisional_glf_comparator_rate_law(profile: &ProfileId) -> D1PassiveFacilitatedRateLaw {
+        let km = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(ConcentrationMolPerCubicMetre::new(4.1).unwrap()),
+            provenance(profile, "mol/m^3"),
+            profile,
+        ).unwrap();
+        let vmax = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MolarRatePerKilogramSecond::new(1.25e-3).unwrap()),
+            provenance(profile, "mol/(s*kg)"),
+            profile,
+        ).unwrap();
+        let km_evidence = ParameterEvidence::LiteratureComparator {
+            organism_or_source_scope: "Zymomonas mobilis Glf expressed in Escherichia coli K-12.".into(),
+            conditions: "Facilitated-diffusion glucose uptake; apparent Km 4.1 mM.".into(),
+            transfer_limitations: "Heterologous transporter/host conditions; not a measured M1 parameter. A separate monoderm Bifidobacterium facilitator comparator has still lower affinity.".into(),
+        };
+        let vmax_evidence = ParameterEvidence::LiteratureComparator {
+            organism_or_source_scope: "Zymomonas mobilis Glf expressed in Escherichia coli K-12.".into(),
+            conditions: "Glucose Vmax 75 nmol/min/mg dry cell mass at 15 C; converted to 1.25e-3 mol/(s*kg dry mass).".into(),
+            transfer_limitations: "Effective whole-cell comparator capacity includes expression and host context; no M1-specific transporter abundance or 20 C correction is assumed.".into(),
+        };
+        D1PassiveFacilitatedRateLaw::new(
+            "law:passive-facilitated-glucose",
+            1,
+            profile.clone(),
+            km,
+            vmax,
+            km_evidence,
+            vmax_evidence,
+        ).unwrap()
+    }
+
+    #[test]
+    fn passive_facilitated_glucose_law_computes_a_finite_10_nanomolar_flux() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let law = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        let amount = law.calculate_amount_for_conditions(
+            ConcentrationMolPerCubicMetre::new(1.0e-5).unwrap(),
+            ConcentrationMolPerCubicMetre::new(0.0).unwrap(),
+            &dry_mass,
+            1.0,
+            TimeSeconds::new(1.0).unwrap(),
+            AmountOfSubstanceMol::new(1.0e-17).unwrap(),
+        ).unwrap();
+
+        let amount_mol = amount.value().unwrap().value();
+        let expected = 1.25e-3 * 2.0e-16 * (1.0e-5 / (4.1 + 1.0e-5));
+        assert!((amount_mol - expected).abs() <= expected * 1.0e-12);
+        assert!(amount_mol > 0.0 && amount_mol < 1.0e-17);
+        assert!(amount.is_execution_ready());
+    }
+
+    #[test]
+    fn passive_facilitated_glucose_law_never_overdraws_finite_patch_stock() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let law = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        let amount = law.calculate_amount_for_conditions(
+            ConcentrationMolPerCubicMetre::new(1.0e-5).unwrap(),
+            ConcentrationMolPerCubicMetre::new(0.0).unwrap(),
+            &dry_mass,
+            1.0,
+            TimeSeconds::new(1.0e12).unwrap(),
+            AmountOfSubstanceMol::new(1.0e-17).unwrap(),
+        ).unwrap();
+
+        assert_eq!(amount.value().unwrap().value(), 1.0e-17);
+    }
+
+    #[test]
+    fn passive_facilitated_glucose_law_rejects_a_reversed_concentration_gradient() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let law = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        assert_eq!(
+            law.calculate_amount_for_conditions(
+                ConcentrationMolPerCubicMetre::new(0.0).unwrap(),
+                ConcentrationMolPerCubicMetre::new(1.0e-5).unwrap(),
+                &dry_mass,
+                1.0,
+                TimeSeconds::new(1.0).unwrap(),
+                AmountOfSubstanceMol::new(1.0e-17).unwrap(),
+            ),
+            Err(D1KineticError::ConcentrationGradientNotInward)
+        );
+    }
+
+    #[test]
+    fn d1_rate_law_produces_snapshot_pinned_proposal_for_actual_10_nanomolar_environment() {
+        use crate::organism::{CytosolicFreeSubstrateContents, CytosolicFreeSubstrateEntry};
+        use crate::quantity::{AmountOfSubstanceMol, AreaSquareMetre, MaterialQuantity, VolumeCubicMetre};
+
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let (definition, instance) = d1_ready_definition_and_instance(&profile);
+        let patch = patch_with_aqueous_glucose_and_volume(
+            MaterialQuantity::Amount(AmountOfSubstanceMol::new(1.0e-17).unwrap()),
+            1.0e-12,
+        );
+        let snapshot = SnapshotId::new("snapshot:d1-10nm-rate").unwrap();
+        let organism_id = OrganismId::new("organism:m1-provisional").unwrap();
+        let external_state = external_free_state(&profile, 1.0e-17, 1.0e-12);
+        let external_source = PatchBoundExternalFreeSubstrate::new(
+            &patch,
+            snapshot.clone(),
+            external_state,
+        ).unwrap();
+
+        let cytosol_volume = VolumeCubicMetre::new(6.0e-19).unwrap();
+        let cytosol = OrganismCytosolState::new(
+            profile.clone(),
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(cytosol_volume),
+                provenance(&profile, "m^3"),
+                &profile,
+            ).unwrap(),
+            CytosolicFreeSubstrateContents::Present(vec![
+                CytosolicFreeSubstrateEntry::new(
+                    MaterialDefinitionId::new("material:glucose").unwrap(),
+                    1,
+                    EvidenceValue::new(
+                        ParameterStatus::Derived,
+                        Some(AmountOfSubstanceMol::new(0.0).unwrap()),
+                        provenance(&profile, "mol"),
+                        &profile,
+                    ).unwrap(),
+                    &profile,
+                ).unwrap(),
+            ]),
+        ).unwrap();
+        let internal_source = SnapshotBoundInternalFreeSubstrate::new(
+            organism_id.clone(),
+            &cytosol,
+            snapshot.clone(),
+            &MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+        ).unwrap();
+        let external = external_free_state(&profile, 1.0e-17, 1.0e-12);
+        let internal = internal_free_state(&profile, 0.0, 6.0e-19);
+        let free_substrate = FreeSubstrateGradientState::new(external, internal).unwrap();
+        let activity = ChemicalActivityGradientState::new(
+            profile.clone(),
+            MaterialDefinitionId::new("material:glucose").unwrap(),
+            1,
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(1.0e-8),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+            EvidenceValue::new(
+                ParameterStatus::Derived,
+                Some(0.0),
+                provenance(&profile, "1"),
+                &profile,
+            ).unwrap(),
+        ).unwrap();
+        let membrane_area = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(AreaSquareMetre::new(5.0e-12).unwrap()),
+            provenance(&profile, "m^2"),
+            &profile,
+        ).unwrap();
+        let realizer = FunctionalRealizerState::new(
+            definition.capability_id().clone(),
+            definition.machinery_class(),
+            instance.host_structure().clone(),
+            FunctionalRealizerCondition::Functional,
+            Vec::new(),
+        );
+        let context = D1EvaluationContext {
+            state_revision: &snapshot,
+            organism_id: &organism_id,
+            definition: &definition,
+            instance: &instance,
+            free_substrate: &free_substrate,
+            external_source: Some(&external_source),
+            internal_source: Some(&internal_source),
+            chemical_activity: Some(&activity),
+            chemical_activity_interval: None,
+            membrane_area: Some(&membrane_area),
+            realizer: &realizer,
+        };
+        let evaluation = evaluate_d1(context);
+        assert_eq!(evaluation.status(), D1EvaluationStatus::Eligible);
+
+        let kinetics = provisional_glf_comparator_rate_law(&profile);
+        let dry_mass = EvidenceValue::new(
+            ParameterStatus::Derived,
+            Some(MassKg::new(2.0e-16).unwrap()),
+            provenance(&profile, "kg"),
+            &profile,
+        ).unwrap();
+        let proposal = D1AcquisitionProposal::from_passive_facilitated_rate(
+            &context,
+            &evaluation,
+            &kinetics,
+            &dry_mass,
+            TimeSeconds::new(1.0).unwrap(),
+        ).unwrap();
+
+        let expected = 1.25e-3 * 2.0e-16 * (1.0e-5 / (4.1 + 1.0e-5));
+        assert!((proposal.amount().value().unwrap().value() - expected).abs() <= expected * 1.0e-12);
+        assert_eq!(proposal.elapsed_time_seconds(), Some(TimeSeconds::new(1.0).unwrap()));
+        assert_eq!(proposal.rate_law().unwrap().law_id(), "law:passive-facilitated-glucose");
+        assert_eq!(proposal.snapshot_id(), &snapshot);
+        assert_eq!(proposal.source_patch_id(), patch.id());
+    }
+
+    #[test]
+    fn canonical_m1_d1_capability_is_passive_glucose_and_pins_the_rate_law() {
+        let profile = ProfileId::new("profile:m1-reference").unwrap();
+        let definition = m1_d1_passive_glucose_capability(&profile);
+
+        assert_eq!(
+            definition.capability_id().as_str(),
+            "capability:d1-passive-glucose"
+        );
+        assert_eq!(
+            definition.machinery_class(),
+            FunctionalMachineryClass::Fm02GlucoseAcquisition
+        );
+        let law = definition.response_law().value().unwrap();
+        assert_eq!(law.law_id(), "law:passive-facilitated-glucose");
+        assert_eq!(law.law_version(), 1);
+        let accepted = definition.accepted_substrates().value().unwrap();
+        assert_eq!(accepted.len(), 1);
+        assert_eq!(accepted[0].material_id().as_str(), "material:glucose");
+        assert_eq!(accepted[0].material_version(), 1);
+    }
+
 }

@@ -87,3 +87,17 @@ Environmental energy-source records, where needed by a profile, remain distinct 
 The user approved fully customizable recipe quantities. The authoring experience must not impose one fixed quantity-entry mode; users can customize the desired spatial allocation. The established five recipe families and additive layering/world-total rules continue to apply. Exact recipe arithmetic, family parameters, allocation algorithms and stochastic semantics remain undecided.
 
 The initial suggested biome layouts are restricted to small water-based environments: lakebed, puddle, tide pool and deep-sea hydrothermal vent. These are editable starting presets, not fixed ecological rules or constraints on what users may simulate. Terrestrial biome presets, including forests, deserts and tundra, are out of scope for this initial preset set. No preset-specific quantities, material lists or environmental values are approved by this scope decision.
+
+
+## EVO-BIO-002 — interval semantics and biological parameter ranges (2026-12-12)
+
+The existing MaterialQuantityInterval represents ordered lower/upper bounds for a typed material quantity and is suitable for reuse where a biological parameter is a material quantity. It is an interval representation, not a probability distribution, and its endpoint arithmetic does not imply that every value is equally likely or functionally viable.
+
+Do not duplicate this abstraction for organism configuration. Extend the existing parameter/provenance model where needed to retain parameter-specific units, profile scope, evidence class, uncertainty and a realized-value link. Other physical parameter domains may require their existing typed interval types rather than being forced into material-quantity intervals.
+
+Composition, regional allocation, geometry, material capacity and energy feasibility are coupled constraints; interval endpoints alone do not validate the combinations. Use established conservation and exact-sum rules, and leave unapproved dependency laws unresolved. The governing design and implementation sequence are in [Biological Parameter Ranges and Viability](BIOLOGICAL-PARAMETER-RANGES-AND-VIABILITY.md).
+
+
+### First implementation increment — typed material parameter ranges
+
+The configuration layer now has a profile-scoped `MaterialQuantityParameterRange` that wraps the existing `MaterialQuantityInterval`; it does not create a second material interval type. Its evidence metadata distinguishes measurement, comparator, model derivation and provisional estimate. Unit/basis and evidence completeness are validated, and concrete material values can be checked against the configured bounds. This is configuration validation only: it neither samples a value nor proves viability. Joint composition, PG regional, geometry, scaffold and energy constraints are not yet implemented by this type.
